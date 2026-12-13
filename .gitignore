@@ -1,0 +1,4 @@
+# Your own attempts and progress (the CLI writes them here)
+selfplay/sessions/
+node_modules/
+*.tmp

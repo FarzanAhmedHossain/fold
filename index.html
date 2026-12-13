@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quiet, exacting puzzle, like a craft bench at night
+   IDEA a sheet of origami paper lying on a green self-healing cutting mat, with a punch
+   PICTURE the paper itself, large, where you punch holes; after answering it becomes a replay of the folded stack
+   COLOUR mat green ground, warm white paper, vermilion paper back for folded layers, ruler yellow accent
+   TYPE Zen Kaku Gothic New 900 for display, 400/500 for text
+   LAYOUT laptop: paper left (picture), step list right, same height; phone: title, paper, steps */
+:root{color-scheme:dark;--mat:#17583f;--mat2:#114631;--line:#2f7a5c;--line2:#3f9270;--paper:#fbfaf5;--paperInk:#21302a;--back:#e8492f;--back2:#b8321d;--ruler:#ffd23f;--ink:#eef6f1;--mute:#a9cbbb;--bad:#ff7a66;--good:#8ff0b5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mat);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:24px 24px,24px 24px,120px 120px,120px 120px;background-position:-1px -1px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 40px}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 28px;margin-bottom:18px}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-left:auto}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat b{font-size:24px;font-weight:900;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.lv b{color:var(--ruler)}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.bench{position:static}}
+.bench{position:sticky;top:12px;background:var(--mat2);border-radius:14px;padding:clamp(14px,2.4vw,26px);box-shadow:inset 0 0 0 1px #ffffff14}
+.board{position:relative;margin:0 auto;aspect-ratio:1;width:100%;max-width:620px}
+.sheet{position:absolute;inset:0;display:grid;background:var(--paper);border-radius:3px;box-shadow:0 1px 0 #fff inset,6px 8px 0 #0b2d20;touch-action:none;user-select:none}
+.c{appearance:none;border:0;margin:0;padding:0;background:transparent;border-right:1px solid #21302a14;border-bottom:1px solid #21302a14;position:relative;cursor:crosshair}
+.c:focus-visible{outline:3px solid var(--ruler);outline-offset:-3px;z-index:1}
+.c.h::after{content:"";position:absolute;inset:18%;border-radius:50%;background:var(--mat2);box-shadow:inset 2px 3px 0 #05170f}
+.c.ok::after{background:var(--mat2);box-shadow:inset 2px 3px 0 #05170f,0 0 0 3px var(--good)}
+.c.miss::after{content:"";position:absolute;inset:18%;border-radius:50%;border:3px dashed var(--back);background:none;box-shadow:none}
+.c.wrong::after{background:var(--back);box-shadow:none}
+.axis{position:absolute;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.replay{position:absolute;inset:0;width:100%;height:100%;display:none}
+.board.replaying .sheet{visibility:hidden}.board.replaying .replay{display:block}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+button.b{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#ffffff1c;color:var(--ink)}
+button.b:hover{background:#ffffff2c}button.b:focus-visible{outline:3px solid var(--ruler);outline-offset:2px}
+button.b.go{background:var(--ruler);color:#1b1b10}button.b.go:hover{filter:brightness(1.06)}
+button.b:disabled{opacity:.45;cursor:default}
+.count{font-size:14px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.stat.clock b{font-variant-numeric:tabular-nums;color:var(--ruler)}
+.stat.clock.low b{color:var(--bad)}
+.stat.clock.off{display:none}
+@media(prefers-reduced-motion:no-preference){.stat.clock.low b{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.45}}}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:10px;background:#00000026;display:none}
+.verdict.show{display:block}
+.verdict h2{margin:0 0 4px;font-size:22px;line-height:1.2}
+.verdict p{margin:0;color:var(--mute);font-size:15px}
+.slider{display:none;margin-top:14px;gap:12px;align-items:center}
+.slider.show{display:flex}
+.slider input{flex:1;accent-color:var(--ruler);height:44px}
+.slider output{font-size:14px;color:var(--mute);white-space:nowrap;min-width:7.5em;text-align:right}
+.steps{background:var(--paper);color:var(--paperInk);border-radius:12px;padding:18px 18px 8px;box-shadow:6px 8px 0 #0b2d20}
+.steps h2{margin:0 0 2px;font-size:22px;font-weight:900;line-height:1.2}
+.steps .sub{margin:0 0 12px;font-size:14px;color:#55665e}
+ol{list-style:none;margin:0;padding:0;counter-reset:s}
+li.st{display:grid;grid-template-columns:28px 34px minmax(0,1fr);gap:10px;align-items:start;padding:10px 6px;border-top:1px solid #21302a1a;font-size:15px;line-height:1.45;border-radius:6px}
+li.st::before{counter-increment:s;content:counter(s);font-weight:900;font-size:15px;color:#7c8a83;text-align:right;padding-top:5px}
+li.st.cur{background:#ffd23f55}
+li.st svg{width:34px;height:34px}
+li.st b{font-weight:700}
+.rules{margin:12px 0 10px;font-size:14px;color:#46564f}
+.rules summary{cursor:pointer;font-weight:700;color:var(--paperInk);min-height:32px}
+.rules ul{margin:6px 0 0;padding-left:18px}
+.ladder{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.rung{background:#00000022;border-radius:8px;padding:8px 10px;font-size:13px;color:var(--mute);line-height:1.35}
+.rung b{display:block;color:var(--ink);font-size:15px}
+.rung.on{background:#ffd23f22;box-shadow:inset 0 0 0 1px var(--ruler)}
+.foot{margin-top:18px;font-size:14px;color:var(--mute);max-width:70ch}
+@media(max-width:600px){.stats{margin-left:0}.count{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.c.h::after{animation:pop .14s ease-out}@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fold</h1>
+    <div class="stats">
+      <div class="stat lv"><b id="sLevel">1</b><span>level</span></div>
+      <div class="stat"><b id="sLayers">2</b><span>deepest stack</span></div>
+      <div class="stat"><b id="sBest">0</b><span>best cleared</span></div>
+      <div class="stat"><b id="sSeed">1</b><span>seed</span></div>
+      <div class="stat clock off" id="clock"><b id="sClock">5:00</b><span id="sClockLbl">starts on your first move</span></div>
+    </div>
+  </header>
+  <div class="main">
+    <section class="bench" aria-label="The sheet">
+      <div class="board" id="board">
+        <div class="sheet" id="sheet" role="grid" aria-label="Unfolded sheet: click cells to mark holes"></div>
+        <svg class="replay" id="replay" aria-label="Replay of the folded stack"></svg>
+      </div>
+      <div class="slider" id="sliderRow">
+        <input type="range" id="slider" min="0" max="1" value="0" aria-label="Replay step">
+        <output id="sliderOut">start</output>
+      </div>
+      <div class="verdict" id="verdict"><h2 id="vTitle"></h2><p id="vText"></p></div>
+      <div class="controls">
+        <button class="b go" id="btnSubmit">Unfold and check</button>
+        <button class="b" id="btnNext" hidden>Next level</button>
+        <button class="b" id="btnRetry" hidden>Same level, new paper</button>
+        <button class="b" id="btnClear">Clear marks</button>
+        <button class="b" id="btnCopy">Copy as text</button>
+        <span class="count" id="count">0 holes marked</span>
+      </div>
+    </section>
+    <section class="steps" aria-label="Folding instructions">
+      <h2>Instructions</h2>
+      <p class="sub" id="sub"></p>
+      <ol id="list"></ol>
+      <details class="rules">
+        <summary>Rules and coordinates</summary>
+        <ul id="rules"></ul>
+      </details>
+    </section>
+  </div>
+  <div class="ladder" id="ladder"></div>
+  <p class="foot">Do it in your head: follow the folds, punch, then mark every cell of the unfolded sheet that ends up with a hole. One wrong or missing cell fails the level. Each level adds folds and paper; diagonals, turning and flipping the stack, punches between folds, sliding after every fold and shallow punches that only go through the top few layers unlock as you climb, so the number of layers under a single punch grows roughly twofold per fold. From level 16 every level is also timed: a compulsory 5:00 clock starts on your first move, and an answer that isn't in when it reaches zero fails.</p>
+</div>
+<script>
+// FOLD — mental paper-folding puzzle engine.
+// Works in Node (module.exports) and the browser (window.FOLD).
+//
+// Coordinates: x grows to the right, y grows downward. A sheet of size N
+// occupies cells x,y in [0, N). The table is infinite, so after folds the
+// paper may sit at negative coordinates. Every fold is an exact reflection
+// that maps cell centres to cell centres, so the solver is exact.
+(function (root) {
+  'use strict';
+
+  // ---------- seeded RNG (mulberry32) ----------
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  const randInt = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1)); // inclusive
+
+  // ---------- difficulty schedule ----------
+  // Work to solve grows ~ N^2 * steps (polynomial), and the number of layers a
+  // single punch goes through grows up to 2^folds (exponential) until the
+  // paper area caps it. New mechanics unlock as levels go up.
+  // Constraints on top of the puzzle itself. Level 16 is the first timed level: 5 minutes.
+  // Generation never reads these, so adding a constraint never changes a level's puzzle.
+  const TIME_FROM_LEVEL = 16;
+  function timeLimit(L) { return L >= TIME_FROM_LEVEL ? 300 : null; }
+  // m:ss. Time LEFT rounds up and time USED rounds down, so the two always add up to the limit
+  // and a countdown never shows 0:00 while answers are still accepted.
+  function mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function fmtLeft(sec) { return mmss(Math.max(0, Math.ceil(sec - 1e-9))); }
+  function fmtUsed(sec) { return mmss(Math.max(0, Math.floor(sec + 1e-9))); }
+  const fmtTime = fmtLeft;
+
+  function config(level) {
+    const L = Math.max(1, Math.floor(level));
+    return {
+      level: L,
+      N: Math.min(4 + Math.floor((L - 1) * 0.75), 24),
+      folds: Math.min(L, 16),
+      types: L >= 5 ? ['H', 'V', 'D', 'A'] : ['H', 'V'],
+      offCentre: L >= 3,
+      rotations: L >= 4,
+      flips: L >= 6,
+      interleave: L >= 7,
+      slideAll: L >= 8,   // paper re-slides to the origin after every fold: coordinates are relative to the stack
+      shallow: L >= 9,    // punches that only go through the top k layers: needs full layer-order tracking
+      trapWeight: L >= 8 ? 8 * (L - 7) : 0, // favour near-empty edges before slides, more as levels rise
+      punches: 1 + Math.floor((L - 1) / 3),
+      timeLimit: timeLimit(L), // seconds, or null: the level must be solved before the clock runs out
+      candidates: 400,
+    };
+  }
+
+  // ---------- geometry ----------
+  function initState(N) {
+    const cells = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) cells.push({ ox: x, oy: y, x, y, z: 0 });
+    return cells;
+  }
+  const clone = (cells) => cells.map((c) => ({ ...c }));
+
+  function bounds(cells) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const c of cells) {
+      if (c.x < minX) minX = c.x;
+      if (c.x > maxX) maxX = c.x;
+      if (c.y < minY) minY = c.y;
+      if (c.y > maxY) maxY = c.y;
+    }
+    return { minX, minY, maxX, maxY };
+  }
+
+  // Which side of a fold line a cell is on: -1 / +1, or 0 for "on the line".
+  function sideOf(step, c) {
+    switch (step.axis) {
+      case 'H': return c.y <= step.c ? -1 : 1;          // line y = c + 0.5
+      case 'V': return c.x <= step.c ? -1 : 1;          // line x = c + 0.5
+      case 'D': { const d = c.y - c.x; return d === step.c ? 0 : d < step.c ? -1 : 1; } // y - x = c
+      case 'A': { const d = c.x + c.y; return d === step.c ? 0 : d < step.c ? -1 : 1; } // x + y = c
+    }
+  }
+  function reflect(step, c) {
+    const k = step.c;
+    switch (step.axis) {
+      case 'H': return { x: c.x, y: 2 * k + 1 - c.y };
+      case 'V': return { x: 2 * k + 1 - c.x, y: c.y };
+      case 'D': return { x: c.y - k, y: c.x + k };
+      case 'A': return { x: k - c.y, y: k - c.x };
+    }
+  }
+
+  function normalise(cells) {
+    const b = bounds(cells);
+    for (const c of cells) { c.x -= b.minX; c.y -= b.minY; }
+  }
+
+  // Apply a step in place. Returns list of original cells holed (punch only).
+  function apply(cells, step) {
+    if (step.type === 'fold') {
+      // The flap folds over ON TOP: its layers land above everything, in reverse order.
+      const moving = step.side; // -1 or +1
+      let zmax = -Infinity;
+      for (const c of cells) if (c.z > zmax) zmax = c.z;
+      for (const c of cells) {
+        if (sideOf(step, c) === moving) { const p = reflect(step, c); c.x = p.x; c.y = p.y; c.z = 2 * zmax + 1 - c.z; }
+      }
+      if (step.slide) normalise(cells);
+      return null;
+    }
+    if (step.type === 'rotate') {
+      for (const c of cells) {
+        const { x, y } = c;
+        if (step.dir === 'cw') { c.x = -y; c.y = x; }
+        else if (step.dir === 'ccw') { c.x = y; c.y = -x; }
+        else { c.x = -x; c.y = -y; }
+      }
+      normalise(cells);
+      return null;
+    }
+    if (step.type === 'flip') {
+      const b = bounds(cells);
+      for (const c of cells) {
+        if (step.dir === 'lr') c.x = b.minX + b.maxX - c.x;
+        else c.y = b.minY + b.maxY - c.y;
+        c.z = -c.z; // turning over reverses every stack
+      }
+      return null;
+    }
+    if (step.type === 'punch') {
+      let hit = cells.filter((c) => c.x === step.x && c.y === step.y);
+      if (step.depth) hit = hit.sort((a, b) => b.z - a.z).slice(0, step.depth);
+      return hit.map((c) => [c.ox, c.oy]);
+    }
+    throw new Error('unknown step ' + step.type);
+  }
+
+  function layerMap(cells) {
+    const m = new Map();
+    for (const c of cells) {
+      const k = c.x + ',' + c.y;
+      m.set(k, (m.get(k) || 0) + 1);
+    }
+    return m;
+  }
+
+  // Run a full puzzle; returns the set of holed original cells and per-step snapshots.
+  function solve(puzzle, keepSnapshots) {
+    const cells = initState(puzzle.N);
+    const holes = new Set();
+    const snaps = keepSnapshots ? [clone(cells)] : null;
+    for (const s of puzzle.steps) {
+      const h = apply(cells, s);
+      if (h) for (const [x, y] of h) holes.add(x + ',' + y);
+      if (snaps) snaps.push(clone(cells));
+    }
+    return { holes, snaps };
+  }
+
+  // ---------- generator ----------
+  function genFold(r, cells, cfg) {
+    const b = bounds(cells);
+    for (let tries = 0; tries < 60; tries++) {
+      const axis = pick(r, cfg.types);
+      let c;
+      if (axis === 'H' || axis === 'V') {
+        const lo = axis === 'H' ? b.minY : b.minX;
+        const hi = axis === 'H' ? b.maxY : b.maxX;
+        if (hi <= lo) continue;
+        if (cfg.offCentre) c = randInt(r, lo, hi - 1);
+        else c = Math.floor((lo + hi - 1) / 2) + (((hi - lo) % 2 === 0) && r() < 0.5 ? 1 : 0);
+      } else if (axis === 'D') {
+        c = randInt(r, b.minY - b.maxX + 1, b.maxY - b.minX - 1);
+      } else {
+        c = randInt(r, b.minX + b.minY + 1, b.maxX + b.maxY - 1);
+      }
+      const step = { type: 'fold', axis, c, side: r() < 0.5 ? -1 : 1 };
+      let mov = 0, stay = 0;
+      const stayPos = new Set();
+      for (const cell of cells) {
+        const sd = sideOf(step, cell);
+        if (sd === step.side) mov++; else { stay++; stayPos.add(cell.x + ',' + cell.y); }
+      }
+      if (!mov || !stay) continue;
+      // require the flap to land on paper at least somewhere (a real fold, not a slide)
+      let overlap = false;
+      for (const cell of cells) {
+        if (sideOf(step, cell) === step.side) {
+          const p = reflect(step, cell);
+          if (stayPos.has(p.x + ',' + p.y)) { overlap = true; break; }
+        }
+      }
+      if (!overlap) continue;
+      return step;
+    }
+    return null;
+  }
+
+  function genCandidate(r, cfg) {
+    const cells = initState(cfg.N);
+    const steps = [];
+    let punchesLeft = cfg.punches;
+    for (let i = 0; i < cfg.folds; i++) {
+      // optional manipulation before the fold
+      if (cfg.rotations && i > 0 && r() < 0.3) {
+        const s = { type: 'rotate', dir: pick(r, ['cw', 'ccw', '180']) };
+        apply(cells, s); steps.push(s);
+      }
+      if (cfg.flips && i > 0 && r() < 0.25) {
+        const s = { type: 'flip', dir: pick(r, ['lr', 'tb']) };
+        apply(cells, s); steps.push(s);
+      }
+      const f = genFold(r, cells, cfg);
+      if (!f) break;
+      if (cfg.slideAll) f.slide = true;
+      apply(cells, f); steps.push(f);
+      // interleaved punch mid-sequence
+      if (cfg.interleave && punchesLeft > 1 && i >= 1 && i < cfg.folds - 1 && r() < 0.35) {
+        steps.push(genPunch(r, cells, null, cfg)); punchesLeft--;
+      }
+    }
+    if (cfg.rotations && r() < 0.4) {
+      const s = { type: 'rotate', dir: pick(r, ['cw', 'ccw', '180']) };
+      apply(cells, s); steps.push(s);
+    }
+    const used = new Set();
+    while (punchesLeft > 0) {
+      const p = genPunch(r, cells, used, cfg);
+      used.add(p.x + ',' + p.y);
+      steps.push(p); punchesLeft--;
+    }
+    return steps;
+  }
+
+  // Punch where many layers are stacked (weighted by layer count squared).
+  function genPunch(r, cells, used, cfg) {
+    const p = genPunchPos(r, cells, used);
+    if (cfg && cfg.shallow && r() < 0.6) {
+      const n = cells.filter((c) => c.x === p.x && c.y === p.y).length;
+      if (n >= 2) p.depth = randInt(r, 1, n - 1);
+    }
+    return p;
+  }
+  function genPunchPos(r, cells, used) {
+    const m = layerMap(cells);
+    const entries = [...m.entries()].filter(([k]) => !used || !used.has(k) || m.size <= used.size);
+    const w = entries.map(([, n]) => n * n);
+    const tot = w.reduce((a, b) => a + b, 0);
+    let t = r() * tot;
+    for (let i = 0; i < entries.length; i++) {
+      t -= w[i];
+      if (t <= 0) { const [x, y] = entries[i][0].split(',').map(Number); return { type: 'punch', x, y }; }
+    }
+    const [x, y] = entries[entries.length - 1][0].split(',').map(Number);
+    return { type: 'punch', x, y };
+  }
+
+  // Is the hole pattern invariant under any non-trivial symmetry of the square?
+  // (If so, a solver could shortcut half the work by symmetry.)
+  function isSymmetric(N, holes) {
+    const maps = [
+      (x, y) => [N - 1 - x, y], (x, y) => [x, N - 1 - y], (x, y) => [y, x], (x, y) => [N - 1 - y, N - 1 - x],
+      (x, y) => [N - 1 - x, N - 1 - y], (x, y) => [N - 1 - y, x], (x, y) => [y, N - 1 - x],
+    ];
+    for (const f of maps) {
+      let same = true;
+      for (const k of holes) {
+        const [x, y] = k.split(',').map(Number);
+        const [a, b] = f(x, y);
+        if (!holes.has(a + ',' + b)) { same = false; break; }
+      }
+      if (same) return true;
+    }
+    return false;
+  }
+
+  // An "edge trap": a slide whose offset is set by an almost-empty edge row or column
+  // (2 or fewer occupied cells along a side at least 4 long). Missing such a sliver
+  // shifts every later coordinate; it is what beat Claude in self-play round 2.
+  function edgeTraps(cells) {
+    const b = bounds(cells);
+    const left = new Set(), top = new Set();
+    for (const c of cells) { if (c.x === b.minX) left.add(c.y); if (c.y === b.minY) top.add(c.x); }
+    let t = 0;
+    if (b.maxY - b.minY >= 3 && left.size <= 2) t++;
+    if (b.maxX - b.minX >= 3 && top.size <= 2) t++;
+    return t;
+  }
+  const slides = (s) => (s.type === 'fold' && s.slide) || s.type === 'rotate';
+  function countTraps(puzzle) {
+    const cells = initState(puzzle.N);
+    let traps = 0;
+    for (const s of puzzle.steps) {
+      if (slides(s)) {
+        // measure the edge as it will be just before the slide (after the fold/turn itself)
+        const tmp = clone(cells);
+        apply(tmp, { ...s, slide: false, type: s.type === 'rotate' ? 'rotate' : 'fold' });
+        if (s.type === 'fold') traps += edgeTraps(tmp);
+        else traps += edgeTraps(tmp); // rotate already normalises; edges are the same cells
+      }
+      apply(cells, s);
+    }
+    return traps;
+  }
+
+  // Difficulty score of a candidate: total layers pierced (deep stacks = exponential
+  // work), with hard constraints that keep the answer an informative pattern.
+  function scoreCandidate(puzzle, cfg) {
+    const cells = initState(puzzle.N);
+    const holes = new Set();
+    let pierced = 0, wasted = 0;
+    for (const s of puzzle.steps) {
+      const h = apply(cells, s);
+      if (h) {
+        let fresh = 0;
+        for (const [x, y] of h) { const k = x + ',' + y; if (!holes.has(k)) { holes.add(k); fresh++; } }
+        pierced += h.length;
+        if (fresh === 0) wasted++;
+      }
+    }
+    const area = puzzle.N * puzzle.N;
+    const frac = holes.size / area;
+    let penalty = 0;
+    if (wasted) penalty += 1e6;
+    if (holes.size < 2 || frac > 0.45) penalty += 1e6;
+    if (frac < 0.12 && cfg.level >= 3) penalty += 1e5 * (0.12 - frac);
+    if (cfg.level >= 3 && isSymmetric(puzzle.N, holes)) penalty += 5e5;
+    const diag = puzzle.steps.filter((s) => s.type === 'fold' && (s.axis === 'D' || s.axis === 'A')).length;
+    const shallow = puzzle.steps.filter((s) => s.type === 'punch' && s.depth).length;
+    if (cfg.shallow && shallow === 0) penalty += 2e5;
+    const traps = cfg.trapWeight ? countTraps(puzzle) : 0;
+    return pierced * 10 + diag * 15 + shallow * 120 + traps * cfg.trapWeight + puzzle.steps.length - penalty;
+  }
+
+  function generate(level, seed) {
+    const cfg = config(level);
+    const r = rng((seed >>> 0) ^ Math.imul(level, 0x9e3779b1));
+    let best = null, bestScore = -Infinity;
+    for (let i = 0; i < cfg.candidates; i++) {
+      const steps = genCandidate(r, cfg);
+      const puzzle = { level: cfg.level, seed, N: cfg.N, steps };
+      const score = scoreCandidate(puzzle, cfg);
+      if (score > bestScore) { bestScore = score; best = puzzle; }
+    }
+    return best;
+  }
+
+  // ---------- difficulty metrics ----------
+  function metrics(puzzle) {
+    const { holes } = solve(puzzle);
+    const folds = puzzle.steps.filter((s) => s.type === 'fold');
+    const punches = puzzle.steps.filter((s) => s.type === 'punch');
+    // max layers ever reached
+    const cells = initState(puzzle.N);
+    let maxLayers = 1;
+    for (const s of puzzle.steps) {
+      apply(cells, s);
+      for (const n of layerMap(cells).values()) if (n > maxLayers) maxLayers = n;
+    }
+    return {
+      N: puzzle.N,
+      steps: puzzle.steps.length,
+      folds: folds.length,
+      diagonalFolds: folds.filter((f) => f.axis === 'D' || f.axis === 'A').length,
+      punches: punches.length,
+      shallowPunches: punches.filter((p) => p.depth).length,
+      edgeTraps: countTraps(puzzle),
+      holes: holes.size,
+      holeFraction: +(holes.size / (puzzle.N * puzzle.N)).toFixed(2),
+      symmetric: isSymmetric(puzzle.N, holes),
+      maxLayers,
+      // rough work estimate: every cell must be tracked through every step
+      work: puzzle.N * puzzle.N * puzzle.steps.length,
+    };
+  }
+
+  // ---------- text rendering ----------
+  function describeFold(s) {
+    const k = s.c;
+    if (s.axis === 'H') return s.side < 0
+      ? `Fold along the horizontal line between rows y=${k} and y=${k + 1}: everything ABOVE the line (y ≤ ${k}) flips DOWN over it.`
+      : `Fold along the horizontal line between rows y=${k} and y=${k + 1}: everything BELOW the line (y ≥ ${k + 1}) flips UP over it.`;
+    if (s.axis === 'V') return s.side < 0
+      ? `Fold along the vertical line between columns x=${k} and x=${k + 1}: everything LEFT of the line (x ≤ ${k}) flips RIGHT over it.`
+      : `Fold along the vertical line between columns x=${k} and x=${k + 1}: everything RIGHT of the line (x ≥ ${k + 1}) flips LEFT over it.`;
+    if (s.axis === 'D') return `Fold along the diagonal through the cell centres where y − x = ${k} (runs top-left → bottom-right): the part where y − x ${s.side < 0 ? '<' : '>'} ${k} (${s.side < 0 ? 'upper-right' : 'lower-left'} side) flips over onto the other side. Cells on the line stay put.`;
+    return `Fold along the anti-diagonal through the cell centres where x + y = ${k} (runs bottom-left → top-right): the part where x + y ${s.side < 0 ? '<' : '>'} ${k} (${s.side < 0 ? 'upper-left' : 'lower-right'} side) flips over onto the other side. Cells on the line stay put.`;
+  }
+
+  function describe(s) {
+    if (s.type === 'fold') return describeFold(s) + (s.slide ? ' Then slide the paper so its leftmost occupied column is x=0 and its topmost occupied row is y=0.' : '');
+    if (s.type === 'rotate') {
+      const what = s.dir === 'cw' ? '90° clockwise' : s.dir === 'ccw' ? '90° counter-clockwise' : '180°';
+      return `Rotate the folded paper ${what}, then slide it so its leftmost occupied column is x=0 and its topmost occupied row is y=0.`;
+    }
+    if (s.type === 'flip') {
+      return s.dir === 'lr'
+        ? 'Turn the folded paper over left-to-right, in place: its bounding box stays where it is, the column at its left edge swaps with the column at its right edge, and every stack is now upside down.'
+        : 'Turn the folded paper over top-to-bottom, in place: its bounding box stays where it is, the row at its top edge swaps with the row at its bottom edge, and every stack is now upside down.';
+    }
+    if (s.type === 'punch') return s.depth
+      ? `PUNCH a shallow hole at cell (x=${s.x}, y=${s.y}) that goes through only the TOP ${s.depth} layer${s.depth > 1 ? 's' : ''} stacked there.`
+      : `PUNCH a hole straight through every layer at cell (x=${s.x}, y=${s.y}).`;
+  }
+
+  const RULES = [
+    'Coordinates: x grows to the right, y grows DOWN. The table is infinite, so after folding the paper may sit at negative coordinates.',
+    'Every fold is an exact mirror reflection of the moving part across the fold line; the other part does not move.',
+    'Diagonal fold lines pass through cell centres; a cell exactly on the line folds onto itself and stays where it is.',
+    'A punch goes through every layer of paper stacked at that cell at that moment, unless it says it is shallow.',
+    'Layer order: a folded flap always lands ON TOP of the paper beneath it, so its own layers end up in reverse order. Rotating keeps the order; turning the paper over turns every stack upside down.',
+    'At the end the paper is unfolded back to the original sheet. Report every cell of the original sheet that has a hole.',
+  ];
+
+  function toText(puzzle) {
+    const lines = [];
+    lines.push(`FOLD — level ${puzzle.level} (seed ${puzzle.seed})`);
+    lines.push(`Start: a ${puzzle.N}×${puzzle.N} sheet covering cells x=0..${puzzle.N - 1}, y=0..${puzzle.N - 1}.`);
+    const tl = timeLimit(puzzle.level);
+    if (tl) lines.push(`TIME LIMIT: ${fmtTime(tl)}, compulsory. The clock starts with your first move (in this text version: opening the puzzle), and an answer handed in after it runs out fails, however correct.`);
+    lines.push('');
+    lines.push('Rules:');
+    RULES.forEach((r) => lines.push('  - ' + r));
+    lines.push('');
+    lines.push('Steps:');
+    puzzle.steps.forEach((s, i) => lines.push(`  ${i + 1}. ${describe(s)}`));
+    lines.push('');
+    lines.push(`Answer: an ${puzzle.N}-line grid of the unfolded sheet, row y=0 first, '#' for a hole and '.' for intact paper.`);
+    return lines.join('\n');
+  }
+
+  function holesToGrid(N, holes) {
+    const rows = [];
+    for (let y = 0; y < N; y++) {
+      let row = '';
+      for (let x = 0; x < N; x++) row += holes.has(x + ',' + y) ? '#' : '.';
+      rows.push(row);
+    }
+    return rows.join('\n');
+  }
+
+  function parseGrid(N, text) {
+    const rows = String(text).split(/\r?\n/).map((l) => l.replace(/[^#.xXoO1-9]/g, '')).filter((l) => l.length > 0);
+    const holes = new Set();
+    for (let y = 0; y < Math.min(N, rows.length); y++)
+      for (let x = 0; x < Math.min(N, rows[y].length); x++)
+        if (rows[y][x] !== '.') holes.add(x + ',' + y);
+    return holes;
+  }
+
+  function grade(truth, guess) {
+    let tp = 0;
+    for (const k of guess) if (truth.has(k)) tp++;
+    const fp = guess.size - tp, fn = truth.size - tp;
+    return { correct: fp === 0 && fn === 0, truePositive: tp, falsePositive: fp, missed: fn, total: truth.size };
+  }
+
+  const FOLD = { timeLimit, fmtTime, fmtLeft, fmtUsed, TIME_FROM_LEVEL, countTraps, isSymmetric, scoreCandidate, rng, config, initState, bounds, apply, solve, generate, metrics, describe, toText, holesToGrid, parseGrid, grade, layerMap, RULES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = FOLD;
+  else root.FOLD = FOLD;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const F = window.FOLD;
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fold.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fold.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const hot = window.claude && window.claude.hot;
+let S = null; // game state
+let puzzle = null, truth = null, snaps = null, metrics = null;
+let dragMode = null;
+
+function newSeed() { return 1 + Math.floor(Math.random() * 99999); }
+
+function load(level, seed, marks, saved) {
+  puzzle = F.generate(level, seed);
+  const sol = F.solve(puzzle, true);
+  truth = sol.holes; snaps = sol.snaps; metrics = F.metrics(puzzle);
+  S.level = level; S.seed = seed; S.marks = marks || []; S.submitted = false;
+  S.limit = F.timeLimit(level);           // compulsory on timed levels
+  S.startedAt = (saved && saved.startedAt) || null; // set by the first move
+  S.result = null;
+  persist(); render();
+  if (saved && saved.result) finish(saved.result.timedOut, saved.result.usedMs);
+  tick();
+}
+function snapshot() {
+  return { level: S.level, seed: S.seed, best: S.best, marks: S.marks, startedAt: S.startedAt, result: S.result };
+}
+function persist() { store.set('state', snapshot()); }
+
+// ---------- the clock: compulsory on timed levels, starts on the first move ----------
+function firstMove() {
+  if (S.limit && !S.startedAt && !S.submitted) { S.startedAt = Date.now(); persist(); tick(); }
+}
+// Several tabs share one saved game. Before acting, adopt what the others saved: the
+// earliest clock start wins, a finished level stays finished, and a tab left on an old
+// puzzle follows to the current one. Returns true if this tab's view changed under it.
+function syncFromStore() {
+  const st = store.get('state', null);
+  if (!st || !S) return false;
+  if (st.level !== S.level || st.seed !== S.seed) {
+    S.best = Math.max(S.best, st.best || 0);
+    load(st.level, st.seed, st.marks || [], st);
+    return true;
+  }
+  S.best = Math.max(S.best, st.best || 0);
+  if (st.startedAt && (!S.startedAt || st.startedAt < S.startedAt)) S.startedAt = st.startedAt;
+  if (S.submitted) return false;
+  S.marks = st.marks || [];
+  if (st.result) { paintMarks(); finish(st.result.timedOut, st.result.usedMs); return true; }
+  paintMarks();
+  return false;
+}
+window.addEventListener('storage', (e) => { if (e.key === 'fold.state' && S && puzzle) { syncFromStore(); tick(); } });
+function timeLeft() { return S.limit ? S.limit - (S.startedAt ? (Date.now() - S.startedAt) / 1000 : 0) : Infinity; }
+function tick() {
+  const el = $('clock');
+  el.classList.toggle('off', !S.limit);
+  if (!S.limit) return;
+  if (S.submitted) {
+    $('sClock').textContent = F.fmtLeft(S.limit - S.result.usedMs / 1000);
+    $('sClockLbl').textContent = S.result.timedOut ? "time's up" : 'left at the finish';
+    el.classList.toggle('low', !!S.result.timedOut);
+    return;
+  }
+  const left = timeLeft();
+  $('sClock').textContent = F.fmtLeft(left); // rounds up, so it reads 0:00 only once the level is over
+  $('sClockLbl').textContent = S.startedAt ? 'time left' : 'starts on your first move';
+  el.classList.toggle('low', !!S.startedAt && left <= 60);
+  if (left <= 0) finish(true, S.limit * 1000);
+}
+const clockTimer = setInterval(() => { if (S && puzzle && S.limit && S.startedAt && !S.submitted) tick(); }, 100);
+
+// ---------- icons ----------
+function icon(s) {
+  const fr = '<rect x="5" y="5" width="24" height="24" rx="2" fill="#fbfaf5" stroke="#21302a" stroke-width="1.6"/>';
+  const arrow = (d) => `<path d="${d}" fill="none" stroke="#e8492f" stroke-width="2.4" stroke-linecap="round"/>`;
+  let g = '';
+  if (s.type === 'fold') {
+    const dash = 'stroke="#21302a" stroke-width="1.8" stroke-dasharray="3 2.4"';
+    if (s.axis === 'H') g = `<line x1="3" y1="17" x2="31" y2="17" ${dash}/>` + arrow(s.side < 0 ? 'M17 8 Q23 12 17 24 M14 21 L17 24 L20 21' : 'M17 26 Q23 22 17 10 M14 13 L17 10 L20 13');
+    if (s.axis === 'V') g = `<line x1="17" y1="3" x2="17" y2="31" ${dash}/>` + arrow(s.side < 0 ? 'M8 17 Q12 11 24 17 M21 14 L24 17 L21 20' : 'M26 17 Q22 11 10 17 M13 14 L10 17 L13 20');
+    if (s.axis === 'D') g = `<line x1="4" y1="4" x2="30" y2="30" ${dash}/>` + arrow(s.side < 0 ? 'M24 9 Q28 22 12 23 M15 20 L12 23 L15 26' : 'M10 25 Q6 12 22 11 M19 8 L22 11 L19 14');
+    if (s.axis === 'A') g = `<line x1="4" y1="30" x2="30" y2="4" ${dash}/>` + arrow(s.side < 0 ? 'M9 10 Q22 6 23 22 M20 19 L23 22 L26 19' : 'M25 24 Q12 28 11 12 M8 15 L11 12 L14 15');
+  } else if (s.type === 'rotate') {
+    g = s.dir === '180' ? arrow('M9 17 A8 8 0 1 1 25 17 M22 14 L25 17 L28 14') : s.dir === 'cw' ? arrow('M10 12 A9 9 0 1 1 12 26 M8 8 L10 12 L14 10') : arrow('M24 12 A9 9 0 1 0 22 26 M26 8 L24 12 L20 10');
+  } else if (s.type === 'flip') {
+    g = s.dir === 'lr' ? `<rect x="5" y="5" width="12" height="24" fill="#e8492f" opacity=".85"/>` + arrow('M8 30 Q17 34 27 30') : `<rect x="5" y="5" width="24" height="12" fill="#e8492f" opacity=".85"/>` + arrow('M30 8 Q34 17 30 27');
+  } else if (s.depth) {
+    g = `<circle cx="17" cy="17" r="11" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 2.5"/><text x="17" y="18" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#114631">${s.depth}</text>`;
+  } else {
+    g = `<circle cx="17" cy="17" r="7" fill="#114631"/><circle cx="17" cy="17" r="11" fill="none" stroke="#ffd23f" stroke-width="2"/>`;
+  }
+  return `<svg viewBox="0 0 34 34" aria-hidden="true">${fr}${g}</svg>`;
+}
+function stepHTML(s) {
+  const t = F.describe(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return t.replace(/ ([−+=<>≤≥]) /g, '\u00a0$1\u00a0').replace(/^(Fold|Rotate|Turn|PUNCH)/, '<b>$1</b>').replace('PUNCH', 'Punch');
+}
+
+// ---------- render ----------
+function render() {
+  const N = puzzle.N;
+  $('sLevel').textContent = S.level;
+  $('sLayers').textContent = metrics.maxLayers;
+  $('sBest').textContent = S.best;
+  $('sSeed').textContent = S.seed;
+  const nf = metrics.folds, np = metrics.punches;
+  $('sub').textContent = `${N}×${N} sheet · ${nf} fold${nf > 1 ? 's' : ''} · ${np} punch${np > 1 ? 'es' : ''} · ${puzzle.steps.length} steps`;
+  $('list').innerHTML = puzzle.steps.map((s, i) => `<li class="st" data-i="${i}">${icon(s)}<span>${stepHTML(s)}</span></li>`).join('');
+  $('rules').innerHTML = F.RULES.map((r) => `<li>${r}</li>`).join('');
+  const sheet = $('sheet');
+  sheet.style.gridTemplateColumns = `repeat(${N},minmax(0,1fr))`;
+  let html = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) html += `<button class="c" data-k="${x},${y}" aria-label="x ${x}, y ${y}"></button>`;
+  sheet.innerHTML = html;
+  paintMarks();
+  $('board').classList.remove('replaying');
+  $('sliderRow').classList.remove('show');
+  $('verdict').classList.remove('show');
+  $('btnSubmit').hidden = false; $('btnNext').hidden = true; $('btnRetry').hidden = true;
+  $('btnClear').disabled = false;
+  renderLadder();
+}
+function paintMarks() {
+  const set = new Set(S.marks);
+  for (const el of $('sheet').children) {
+    el.className = 'c' + (set.has(el.dataset.k) ? ' h' : '');
+    el.setAttribute('aria-pressed', set.has(el.dataset.k));
+  }
+  $('count').textContent = `${set.size} hole${set.size === 1 ? '' : 's'} marked`;
+}
+function renderLadder() {
+  const rows = [];
+  const from = Math.max(1, S.level - 2);
+  for (let L = from; L < from + 8; L++) {
+    const c = F.config(L);
+    const extra = [c.offCentre && 'off-centre', c.rotations && 'turns', c.types.length > 2 && 'diagonals', c.flips && 'flips', c.interleave && 'mid-punches'].filter(Boolean);
+    const unlock = L === 3 ? 'off-centre folds' : L === 4 ? 'turning the stack' : L === 5 ? 'diagonal folds' : L === 6 ? 'flipping over' : L === 7 ? 'punches between folds' : L === 8 ? 'slide after every fold' : L === 9 ? 'shallow punches' : L === F.TIME_FROM_LEVEL ? `a ${F.fmtTime(c.timeLimit)} time limit` : `${c.folds} folds`;
+    rows.push(`<div class="rung${L === S.level ? ' on' : ''}"><b>Level ${L}</b>${c.N}×${c.N}, ${c.folds} folds<br>${L <= 9 || L === F.TIME_FROM_LEVEL ? 'new: ' + unlock : c.timeLimit ? F.fmtTime(c.timeLimit) + ' clock, up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers' : 'up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers'}</div>`);
+  }
+  $('ladder').innerHTML = rows.join('');
+}
+
+// ---------- marking ----------
+function toggle(k, mode) {
+  if (syncFromStore()) return;
+  firstMove();
+  if (S.submitted) return;
+  const set = new Set(S.marks);
+  if (mode === 'add') set.add(k); else set.delete(k);
+  S.marks = [...set]; paintMarks(); persist();
+}
+$('sheet').addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.c'); if (!el || S.submitted) return;
+  e.preventDefault();
+  dragMode = S.marks.includes(el.dataset.k) ? 'del' : 'add';
+  toggle(el.dataset.k, dragMode);
+});
+$('sheet').addEventListener('pointermove', (e) => {
+  if (!dragMode) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (el && el.classList.contains('c') && el.parentNode === $('sheet')) toggle(el.dataset.k, dragMode);
+});
+window.addEventListener('pointerup', () => { dragMode = null; });
+$('sheet').addEventListener('keydown', (e) => {
+  const el = e.target.closest('.c'); if (!el) return;
+  const [x, y] = el.dataset.k.split(',').map(Number), N = puzzle.N;
+  const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (mv) {
+    e.preventDefault();
+    const nx = Math.min(N - 1, Math.max(0, x + mv[0])), ny = Math.min(N - 1, Math.max(0, y + mv[1]));
+    $('sheet').children[ny * N + nx].focus();
+  } else if ((e.key === ' ' || e.key === 'Enter') && !S.submitted) {
+    e.preventDefault(); toggle(el.dataset.k, S.marks.includes(el.dataset.k) ? 'del' : 'add');
+  }
+});
+
+// ---------- submit ----------
+function finish(timedOut, usedMs) {
+  if (S.submitted) return;
+  const guess = new Set(S.marks);
+  const g = F.grade(truth, guess);
+  S.submitted = true;
+  if (usedMs === undefined) usedMs = S.startedAt ? Date.now() - S.startedAt : 0;
+  const late = !!S.limit && (timedOut || usedMs > S.limit * 1000);
+  S.result = { timedOut: late, usedMs: late ? S.limit * 1000 : usedMs, correct: g.correct };
+  const pass = g.correct && !late;
+  for (const el of $('sheet').children) {
+    const k = el.dataset.k, inT = truth.has(k), inG = guess.has(k);
+    el.className = 'c' + (inT && inG ? ' h ok' : inT ? ' miss' : inG ? ' h wrong' : '');
+  }
+  if (pass) { S.best = Math.max(S.best, S.level); }
+  persist();
+  const used = S.limit ? ` in ${F.fmtUsed(usedMs / 1000)} of ${F.fmtLeft(S.limit)}` : '';
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  $('vTitle').textContent = late ? `Time's up: ${g.truePositive} of ${g.total} holes marked at the buzzer`
+    : pass ? `Level ${S.level} cleared${used}` : `Not quite: ${g.truePositive} of ${g.total} holes found`;
+  $('vText').textContent = late
+    ? `A timed level has to be finished before the clock reaches zero. ${n(g.missed, 'hole was', 'holes were')} still missing (dashed rings) and ${n(g.falsePositive, 'cell was', 'cells were')} marked by mistake (red). Drag the slider to replay the folds.`
+    : pass ? `All ${g.total} holes exact, through stacks up to ${metrics.maxLayers} layers deep. Drag the slider to watch the folds.`
+    : `${g.missed} missed (dashed rings), ${g.falsePositive} marked by mistake (red). Drag the slider to see where the stack went wrong.`;
+  $('verdict').classList.add('show');
+  $('btnSubmit').hidden = true; $('btnClear').disabled = true;
+  $('btnNext').hidden = !pass; $('btnRetry').hidden = false;
+  const sl = $('slider'); sl.max = puzzle.steps.length; sl.value = 0;
+  $('sliderRow').classList.add('show');
+  $('sBest').textContent = S.best;
+  tick();
+}
+$('btnSubmit').addEventListener('click', () => { if (syncFromStore()) return; firstMove(); finish(false); });
+$('btnNext').addEventListener('click', () => load(S.level + 1, newSeed()));
+$('btnRetry').addEventListener('click', () => load(S.level, newSeed()));
+$('btnClear').addEventListener('click', () => { if (syncFromStore()) return; firstMove(); if (S.submitted) return; S.marks = []; paintMarks(); persist(); });
+$('btnCopy').addEventListener('click', async () => {
+  const b = $('btnCopy');
+  try { await navigator.clipboard.writeText(F.toText(puzzle)); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => { b.textContent = 'Copy as text'; }, 1600);
+});
+
+// ---------- replay ----------
+function drawReplay(k) {
+  k = +k;
+  const svg = $('replay');
+  if (k === 0) { $('board').classList.remove('replaying'); $('sliderOut').textContent = 'unfolded'; markCur(-1); return; }
+  $('board').classList.add('replaying');
+  const cells = snaps[k];
+  const m = F.layerMap(cells);
+  const b = F.bounds(cells);
+  const next = puzzle.steps[k];
+  const pad = 1;
+  const x0 = b.minX - pad, y0 = b.minY - pad, w = b.maxX - b.minX + 1 + 2 * pad, h = b.maxY - b.minY + 1 + 2 * pad;
+  const W = svg.clientWidth || 500, H = svg.clientHeight || 500;
+  const cs = Math.min(W / w, H / h), ox = (W - cs * w) / 2, oy = (H - cs * h) / 2;
+  const X = (x) => ox + (x - x0) * cs, Y = (y) => oy + (y - y0) * cs;
+  const max = Math.max(...m.values());
+  let out = '';
+  for (let gx = x0; gx <= x0 + w; gx++) out += `<line x1="${X(gx)}" y1="${Y(y0)}" x2="${X(gx)}" y2="${Y(y0 + h)}" stroke="#2f7a5c" stroke-width="1"/>`;
+  for (let gy = y0; gy <= y0 + h; gy++) out += `<line x1="${X(x0)}" y1="${Y(gy)}" x2="${X(x0 + w)}" y2="${Y(gy)}" stroke="#2f7a5c" stroke-width="1"/>`;
+  const punchedHere = new Set();
+  for (let i = 1; i <= k; i++) { const s = puzzle.steps[i - 1]; if (s.type === 'punch' && i === k) punchedHere.add(s.x + ',' + s.y); }
+  for (const [key, n] of m) {
+    const [x, y] = key.split(',').map(Number);
+    const t = max > 1 ? (n - 1) / (max - 1) : 0;
+    const fill = n === 1 ? '#fbfaf5' : `color-mix(in srgb,#e8492f ${Math.round(25 + 75 * t)}%,#fbfaf5)`;
+    out += `<rect x="${X(x) + 1}" y="${Y(y) + 1}" width="${cs - 2}" height="${cs - 2}" fill="${fill}" rx="2"/>`;
+    if (cs >= 18) out += `<text x="${X(x) + cs / 2}" y="${Y(y) + cs / 2}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(16, cs * 0.45)}" font-weight="700" fill="${t > 0.55 ? '#fff' : '#21302a'}">${n}</text>`;
+    if (punchedHere.has(key)) out += `<circle cx="${X(x) + cs / 2}" cy="${Y(y) + cs / 2}" r="${cs * 0.42}" fill="none" stroke="#ffd23f" stroke-width="3"/>`;
+  }
+  // coordinates of this frame
+  for (let gx = b.minX; gx <= b.maxX; gx++) if (cs >= 22 || gx % 2 === 0) out += `<text x="${X(gx) + cs / 2}" y="${Y(b.minY) - cs * 0.35}" text-anchor="middle" font-size="12" fill="#a9cbbb">${gx}</text>`;
+  for (let gy = b.minY; gy <= b.maxY; gy++) if (cs >= 22 || gy % 2 === 0) out += `<text x="${X(b.minX) - cs * 0.35}" y="${Y(gy) + cs / 2}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#a9cbbb">${gy}</text>`;
+  // next fold line, in this frame's coordinates
+  if (next && next.type === 'fold') {
+    let p;
+    const c = next.c, L = x0 - 1, R = x0 + w + 1, T = y0 - 1, B = y0 + h + 1;
+    if (next.axis === 'H') p = [[L, c + 1], [R, c + 1]];
+    if (next.axis === 'V') p = [[c + 1, T], [c + 1, B]];
+    if (next.axis === 'D') p = [[L, L + c], [R, R + c]].map(([a, bb]) => [a + 0.5, bb + 0.5]);
+    if (next.axis === 'A') p = [[L, c - L], [R, c - R]].map(([a, bb]) => [a + 0.5, bb + 0.5]);
+    out += `<clipPath id="cl"><rect x="${X(x0)}" y="${Y(y0)}" width="${w * cs}" height="${h * cs}"/></clipPath><line clip-path="url(#cl)" x1="${X(p[0][0])}" y1="${Y(p[0][1])}" x2="${X(p[1][0])}" y2="${Y(p[1][1])}" stroke="#ffd23f" stroke-width="3" stroke-dasharray="8 6"/>`;
+  }
+  svg.innerHTML = out;
+  $('sliderOut').textContent = `after step ${k} · ${max} deep`;
+  markCur(k - 1);
+}
+function markCur(i) { for (const li of $('list').children) li.classList.toggle('cur', +li.dataset.i === i); }
+$('slider').addEventListener('input', (e) => drawReplay(e.target.value));
+const ro = new ResizeObserver(() => { if (S && S.submitted && +$('slider').value > 0) drawReplay($('slider').value); });
+ro.observe($('board'));
+
+// ---------- boot ----------
+function start(data) {
+  const saved = (data && data.level) ? data : store.get('state', null);
+  S = { level: 1, seed: newSeed(), best: 0, marks: [], submitted: false };
+  if (saved) { S.best = saved.best || 0; load(saved.level || 1, saved.seed || newSeed(), saved.marks || [], saved); }
+  else load(1, S.seed, []);
+}
+if (hot && hot.snapshot) hot.snapshot(() => snapshot());
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+[
+ {
+  "level": 13,
+  "seed": 707,
+  "attempt": 1,
+  "pass": true,
+  "missed": 0,
+  "wrong": 0,
+  "confidence": 0.8,
+  "note": "The hardest step was the final shallow punch through the top 65 of 75 layers. I built that stack backwards through all 22 steps as an ordered concatenation of 14 sub-stacks from step 5, then dropped the bottom 10 layers. A hole count against the per-row totals came up one short, which showed I had left (2,3) out of the grid. I fixed that before answering.",
+  "grid": "..##.###.....\n.##.##..#....\n#..##.#.##..#\n####.#.######\n.##...##.####\n.##..##.##..#\n...###.##....\n....####.....\n.....##...###\n.....##...#.#\n....##.#..##.\n...###.##....\n...###.##...."
+ },
+ {
+  "level": 14,
+  "seed": 707,
+  "attempt": 1,
+  "pass": true,
+  "missed": 0,
+  "wrong": 0,
+  "confidence": 0.8,
+  "note": "The hardest part was the shallow punch at step 21 (top 27 of 29 layers). To find the 2 layers it misses, I had to trace back through two reversals to the top 2 layers of one stack after step 14. Layer totals came to 169 after every step. My first collection of holes came out one short (74 of 75), and the recount found that I had dropped cell (3,2).",
+  "grid": "#.#.#....#..#\n.#.#......##.\n#.###.....#.#\n.#..#....#.#.\n#....##.#.#.#\n......##.#.##\n.#....#.#.#.#\n..#..#.#.###.\n....#.#.#.#.#\n...#.#.###.#.\n..#.#.#####.#\n.#.#.#.###.#.\n#.#.###.#.#.#"
+ }
+]

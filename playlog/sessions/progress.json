@@ -1,0 +1,1 @@
+{"baseline": 15, "note": "Levels 1-15 were passed in self-play rounds 1-6 (see PLAYLOG.md), graded by grade-selfplay.js before timed sessions existed. Later levels count as passed only through a passing session file.", "hold": 24, "holdNote": "Owner asked to try level 23 only."}

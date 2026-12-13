@@ -1,0 +1,10 @@
+[
+ {
+  "level": 7,
+  "seed": 404,
+  "kind": "retry2",
+  "grid": "#..##...\n.##.....\n.##...##\n......##\n....##..\n....##..\n####....\n#..#...#",
+  "confidence": 0.9,
+  "hardest_part": "The hardest part was tracking the outline through the three diagonal folds (steps 3, 5 and 6), and the rotate-and-slide at step 4. Layer totals stayed at 64 after every step. Each punch's traced cell count (8, 14 and 22) matched its layer count, so the checks caught no mistakes."
+ }
+]

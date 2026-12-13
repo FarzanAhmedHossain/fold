@@ -1,0 +1,114 @@
+[
+ {
+  "level": 7,
+  "seed": 303,
+  "grid": "#......#\n.#....#.\n..####..\n..####..\n..####..\n..####..\n##....##\n##.##...",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was steps 4–6: working out the shape after the anti-diagonal fold of the 8x4 strip, which reaches negative coordinates, then mapping punched positions back through it. Each layer could come either from the stationary part or from the reflected flap, so both cases had to be checked."
+ },
+ {
+  "level": 8,
+  "seed": 303,
+  "grid": "..##...#.\n..##..#..\n.....#..#\n........#\n......###\n......###\n........#\n........#\n......###",
+  "confidence": 0.8,
+  "hardest_part": "The hardest steps were the diagonal folds (steps 6, 8 and 12). For each one I had to work out the new footprint and the offset of the slide that follows, then invert the reflection correctly when tracing the punches back. Cells lying exactly on a fold line had to be counted once, not twice."
+ },
+ {
+  "level": 9,
+  "seed": 303,
+  "grid": "..........\n..........\n#..##.....\n#..##.....\n.###.##..#\n.##..##..#\n.##..##..#\n#######..#\n#..##.....\n#..##.....",
+  "confidence": 0.72,
+  "hardest_part": "The hardest part was keeping the layer order straight through the diagonal fold (step 9) and the horizontal fold that follows it, because the shallow 20-layer punch at step 14 depends on the exact stack order. Tracing the final punch backwards through the flips, the diagonal fold and the rotations also took care."
+ },
+ {
+  "level": 10,
+  "seed": 303,
+  "grid": ".#.##.##.#\n..#.##..##\n.##.##..##\n.#.##.##.#\n.#.##.##.#\n..#..#..#.\n..........\n..........\n..#..#..#.\n..#..#..#.",
+  "confidence": 0.8,
+  "hardest_part": "Tracking layer order through the many reversals (turn-overs and folds) so that the shallow punches at steps 15 (top 28 of 33) and 18 (top 1) hit the right original cells."
+ },
+ {
+  "level": 11,
+  "seed": 303,
+  "grid": "#...####..#\n.#..####.##\n..##....##.\n..##....##.\n.#..####.##\n#...####..#\n#..#....##.\n.##.......#\n.##.......#\n#..........\n...........",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was working out the layer order for the shallow punch at step 16 (the top 39 of 43 layers). I had to trace six stacks back through the flips, turn-overs and rotations. In the end it did not change the answer, because the punch at step 21 goes through that same stack in full. Keeping the shape of the paper right after each diagonal fold and slide also took care."
+ },
+ {
+  "level": 12,
+  "seed": 303,
+  "grid": "###..##..##.\n.##..##..##.\n#####......#\n....#......#\n....###..###\n....###..###\n#...#.#....#\n#...#......#\n#...#......#\n#...#......#\n#...###..###\n#...###..###",
+  "confidence": 0.72,
+  "hardest_part": "Tracking which cells were actually occupied after step 5–7 (the stack shape was not a full rectangle, which I initially missed and had to redo for steps 9–12), and getting layer order right for the shallow punch at step 13 after multiple reversals and a turnover."
+ },
+ {
+  "level": 13,
+  "seed": 303,
+  "grid": ".......##....\n.......#####.\n....#..#####.\n..........##.\n..####....###\n..####.#..###\n....##.......\n....#####....\n.....####.#..\n.....####.#..\n....#####....\n....##.......\n..####.#..###",
+  "confidence": 0.72,
+  "hardest_part": "The shallow punch at step 18 was the hardest part. Its stack held 38 layers, so I had to trace the layer order back through folds 9 to 17 to find the 6 layers it missed. Tracking the domain of each layer after the diagonal folds in steps 3 and 4 also took care."
+ },
+ {
+  "level": 14,
+  "seed": 303,
+  "grid": ".##....##.###\n##......##...\n##.......####\n##.......####\n##......##...\n.##....##.###\n.##....##.###\n##..#...##...\n##.......####\n##.......####\n##......##...\n.##....##.###\n#.##...#.##..",
+  "confidence": 0.72,
+  "hardest_part": "Keeping the layer order straight through the many reversals (steps 13–22) was the hardest part. The shallow 74-layer punch depends on exactly which stacks fall in the top 74, and that ends one layer into a two-layer stack. The diagonal folds at steps 4 and 11 were also tricky, because they merge stacks of different heights."
+ },
+ {
+  "level": 7,
+  "seed": 404,
+  "grid": "####....\n.##.....\n....#.##\n......##\n.##..#..\n....##..\n####....\n#..#...#",
+  "confidence": 0.8,
+  "hardest_part": "Working out the occupied shapes after the diagonal folds and the rotate-and-slide steps was the hardest part. In step 4 the slide was not obvious because the original row y=7 had ended up empty after the step-3 fold. Each punch then had to be traced backwards through every diagonal fold."
+ },
+ {
+  "level": 8,
+  "seed": 404,
+  "grid": ".........\n#..##....\n#..###..#\n....##..#\n....##..#\n#..###..#\n#####....\n####.....\n.........",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was step 10, the diagonal fold, and finding the occupied shape after each step so that the slide offsets came out right. Tracing the step-12 punch back through the two-way preimages of every fold was also tedious."
+ },
+ {
+  "level": 9,
+  "seed": 404,
+  "grid": "#..#.##.#.\n#.........\n..........\n#.##.##.##\n#.##.##.##\n....####..\n#...####..\n#...####..\n....####..\n#.##.#..##",
+  "confidence": 0.8,
+  "hardest_part": "Working out the ordered 48-layer stack at the final shallow punch (top 37 layers). This meant composing the layer reversals from the folds, flips and rotations in steps 9-17 back to the original cells."
+ },
+ {
+  "level": 10,
+  "seed": 404,
+  "grid": ".......###\n....#.##.#\n########.#\n########.#\n......##.#\n........##\n....#.####\n.......#.#\n.......#.#\n......####",
+  "confidence": 0.8,
+  "hardest_part": "The two anti-diagonal folds (steps 5 and 6) were the hardest to track. Each one reflects many stacks onto other cells and reverses their layer order, and that order has to be exact for the shallow punches later. The 27-layer punch at step 12 depends on the order of a 30-layer stack."
+ },
+ {
+  "level": 11,
+  "seed": 404,
+  "grid": "###########\n##.########\n###########\n###########\n....#......\n...........\n...........\n...........\n...........\n...........\n...........",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was keeping track of layer order through the flips and turnovers. The shallow 43-layer punch at the end needed the exact order of a 44-layer stack to tell which single cell, (2,1), it would miss."
+ },
+ {
+  "level": 12,
+  "seed": 404,
+  "grid": "............\n..##########\n..##########\n..##########\n..##########\n.....####...\n.....####...\n..#..####..#\n.#..........\n............\n.....####...\n##..#....#..",
+  "confidence": 0.72,
+  "hardest_part": "The two shallow punches were the hardest to track. Step 19 says \"top 17 layers\", so I had to keep the full layer order backwards through the diagonal folds, both rotations and the turn-over, and then find where the 17-layer cutoff fell (9 layers from one flap plus 8 from the next)."
+ },
+ {
+  "level": 13,
+  "seed": 404,
+  "grid": "...##...##..#\n...##...##..#\n........#####\n........#####\n...##...##..#\n...##...##..#\n.....########\n##...####....\n##...#..#..#.\n..###........\n..##......##.\n..##.........\n#####........",
+  "confidence": 0.72,
+  "hardest_part": "The hardest part was finding the occupied region, and so the slide offset, after each diagonal fold, and then building the stack order for the shallow 39-layer punch. That stack held 41 layers, so I had to find which 2 bottom layers it missed. The two later shallow punches turned out to be subsets of the final full punch, so their layer order did not matter."
+ },
+ {
+  "level": 14,
+  "seed": 404,
+  "grid": ".........##..\n...#....#..#.\n...##..##..##\n.....##..##..\n.....###.##.#\n#...#.###..##\n#..##..##..##\n.##..##..##.#\n.##..###.##.#\n#..##..##..##\n#...#.#######\n.....##..##..\n.....##..##..",
+  "confidence": 0.72,
+  "hardest_part": "The step-23 shallow punch of 73 layers was the hardest. I had to work out the full ordered stack at that cell through steps 15 to 22 and count the sub-stack sizes (46 + 8 + 11 + 4 + 4) to see where the 73-layer cutoff falls."
+ }
+]

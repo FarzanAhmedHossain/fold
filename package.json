@@ -1,0 +1,15 @@
+{
+  "name": "fold",
+  "version": "1.0.0",
+  "description": "FOLD: a mental paper-folding puzzle that gets steeply harder every level. Browser and terminal versions; built for humans and LLMs.",
+  "private": true,
+  "main": "fold.js",
+  "bin": { "fold": "fold-cli.js" },
+  "scripts": {
+    "test": "node test.js && node test-timer.js",
+    "build": "node build.js",
+    "progress": "node fold-cli.js progress",
+    "summary": "node tools/level-summary.js"
+  },
+  "engines": { "node": ">=18" }
+}

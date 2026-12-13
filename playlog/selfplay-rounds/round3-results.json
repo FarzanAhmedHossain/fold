@@ -1,0 +1,50 @@
+[
+ {
+  "level": 7,
+  "seed": 404,
+  "kind": "retry",
+  "grid": "#..##...\n.##.....\n.##...##\n......##\n....##..\n....##..\n.##.....\n#..#...#",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was following the ragged triangular outline through the diagonal folds in steps 3, 5 and 6, and finding the correct slide offsets after the rotations. Tracing each punch back gave 8, 14 and 20 layers. The pairs of mirror holes from the first fold all match up, which supports the result."
+ },
+ {
+  "level": 8,
+  "seed": 303,
+  "kind": "retry",
+  "grid": "#####...#\n..##.#...\n##..###..\n.....#.#.\n......##.\n......##.\n.....#.#.\n.....#.#.\n......##.",
+  "confidence": 0.85,
+  "hardest_part": "The hardest parts were the step-6 diagonal fold, which moved most of the paper into a ragged shape at negative coordinates, and the slide after step 8, where the single cell at x=1 set the new left edge. I traced each of the 3 punches back to the original sheet and got 11, 21 and 26 layers, which match the layer counts in my step-by-step maps. The 10 cells punch 2 added beyond punch 1's 11 also matched, so the checks found no mistakes."
+ },
+ {
+  "level": 7,
+  "seed": 505,
+  "kind": "fresh",
+  "grid": ".#..#...\n....#...\n.....#..\n.##..#..\n#..##...\n#..##...\n.##..#..\n#....#..",
+  "confidence": 0.88,
+  "hardest_part": "The hardest part was keeping the ragged outline straight through the diagonal fold in step 5 and the anti-diagonal fold in step 11. At every step the layer sum still came to 64. For each punch, the original cells I traced back matched the layer counts in my maps: 4, 17 and 18. The punch-A cells were all already inside punch B's set."
+ },
+ {
+  "level": 8,
+  "seed": 505,
+  "kind": "fresh",
+  "grid": ".##......\n.##......\n.........\n....#####\n....#####\n....#####\n....#####\n....#####\n....#####",
+  "confidence": 0.88,
+  "hardest_part": "The hardest steps were the two diagonal folds. In step 3, the corner cell (0,0) stays put while (1,1) folds onto it. In step 7, the folded shape comes out ragged and needs a 1-row slide. The layer-count checks matched for every punch: 12 layers, then 20, then 34 (20 + 14), and the layer totals stayed at 81 through each step."
+ },
+ {
+  "level": 7,
+  "seed": 606,
+  "kind": "fresh",
+  "grid": "...##..#\n..#..##.\n...##..#\n...##..#\n..#..##.\n...##..#\n...##..#\n..#..##.",
+  "confidence": 0.88,
+  "hardest_part": "The hardest part was the three anti-diagonal folds (steps 8, 10 and 12), with the flip in step 9 between them. I checked each layer map against the total of 64 layers. Each punch traced back to the expected count: 2 for the first, 15 for the second and 24 for the third. The third punch's 24 layers include the same 15 the second punch already hit. None of these checks found a mistake."
+ },
+ {
+  "level": 8,
+  "seed": 606,
+  "kind": "fresh",
+  "grid": "....#..##\n..##.##..\n..##.##..\n....#..##\n....#..##\n....#..##\n....#..##\n..##.##..\n..##.##..",
+  "confidence": 0.88,
+  "hardest_part": "The hardest parts were the diagonal folds in steps 8, 10 and 12, because they leave ragged outlines and the slide offsets have to be read off carefully. For each punch, the number of original cells I traced back (9, 17 and 22) matched the layer count in my maps, and all 81 layers were still accounted for after every fold. These checks caught no errors."
+ }
+]

@@ -1,0 +1,66 @@
+[
+ {
+  "level": 8,
+  "seed": 707,
+  "kind": "climb",
+  "grid": "..##.....\n#######..\n#######..\n#######..\n#######..\n..##.....\n..##.....\n..##.....\n.........",
+  "confidence": 0.9,
+  "hardest_part": "Step 5's diagonal fold was hardest. I first missed the x+y=6 cells left over from the 180° rotation, and the layer-conservation check caught it (69 instead of 81). For all three punches, the original cells I traced back matched the layer counts (16, 8 new of 24, and 12)."
+ },
+ {
+  "level": 9,
+  "seed": 707,
+  "kind": "climb",
+  "grid": ".......##.\n.......#.#\n.....##.##\n....#.#..#\n....##.#..\n..##..#.##\n..#.#....#\n##.###.##.\n....#.#...\n..##.##...",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracking layer order backwards through the 32-layer shallow punch, across several reversals from turnovers and folds. The punch 13 set turned out to be a subset of punch 19's set. Layer totals stayed at 100 after every step, and each traced cell's count matched its map value."
+ },
+ {
+  "level": 10,
+  "seed": 707,
+  "kind": "climb",
+  "grid": ".....#....\n......##..\n.....#..#.\n....#.##..\n...#.#..#.\n#.#.##...#\n.#.#..#...\n.#.#...#..\n..#.#...##\n...#.#..#.",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracing the top-27 shallow punch at step 22 back through two turn-overs and several flap reversals to find the one layer it misses, which is original cell (9,3). After every step the layer counts added up to 100. The step-12 punch landed entirely on cells the step-22 punch also hits, and the step-5 punch hit original cell (9,5), which step 22 also hits."
+ },
+ {
+  "level": 11,
+  "seed": 707,
+  "kind": "climb",
+  "grid": "..#.##...#.\n##.#..##.##\n..#...##...\n##...#..##.\n##..#...##.\n...#...#...\n#.#.....##.\n#...##.#...\n.##.##.#...\n#.#........\n#####......",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was keeping the top-to-bottom layer order right through the shallow punches, because they had to be traced backward through 20 steps, including several flips and partial stacks. After every step the layer total came to 121. For each punch, the number of original cells found matched the punch depth (5, 11, 18 and 12), and no hole cell was counted twice, giving 46 holes."
+ },
+ {
+  "level": 12,
+  "seed": 707,
+  "kind": "climb",
+  "grid": "...........#\n.........##.\n........#..#\n.....#..#..#\n.......#.##.\n...#..#.#...\n.....##.#..#\n....#..#.##.\n..##.##.#..#\n.#..#..#...#\n.#..#.##..#.\n#.##..#.##.#",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was keeping the layer order straight through the flap reversals and the flip in step 7, so the shallow punches would trace to the right original cells. The layer total stayed at 144 after every step. The 39 cells I traced back from the final punch matched its layer count, so the checks turned up no mistakes."
+ },
+ {
+  "level": 13,
+  "seed": 707,
+  "kind": "climb",
+  "grid": "..##.###.....\n.##.##..#....\n#..##.#.##..#\n####.#.####.#\n.##...##.####\n.##..#..##..#\n...###.##....\n....####.....\n.....##...###\n.....##...#.#\n....##.#..##.\n...###.##....\n...###.##....",
+  "confidence": 0.72,
+  "hardest_part": "The hardest part was the final 65-layer punch. It needed a full trace back through 22 steps, including a partial 14-of-24 stack whose layer order had to be followed through several flips and reversals. Layer totals stayed at 169 after every step. Each punch's traced cell count matched its depth (2, 8, 7, 2 and 65), so no mistakes were found."
+ },
+ {
+  "level": 14,
+  "seed": 707,
+  "kind": "climb",
+  "grid": "#.#.#....#..#\n.#.#......##.\n#.###.....#.#\n.#..#....#.#.\n#.....#.#.#.#\n......##.#.##\n.#....#.#.#.#\n..#..#.#.###.\n....#.#.#.#.#\n...#.#.###.#.\n..#.#.#####.#\n.#.#.#.###.#.\n#.#.###.#.#.#",
+  "confidence": 0.55,
+  "hardest_part": "The hardest part was keeping the layer order straight through 20+ steps for the shallow punches (top 2, top 7, top 27). I worked out a closed form for the step-3 stacks to make this manageable. While checking each step's source cell I found and fixed two wrong source coordinates in the step-6 back-trace. I did not run a full 169-layer conservation check for the late steps."
+ },
+ {
+  "level": 15,
+  "seed": 707,
+  "kind": "climb",
+  "grid": ".....########.\n.....##.###...\n.......#.##...\n........###...\n........##....\n............#.\n##.........#..\n#.............\n.#...........#\n#.##.........#\n####..........\n###...........\n.....#........\n....#.........",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was keeping track of layer order through several shallow punches (top 7, 15 and 15 layers), each of which needed the stacks traced back through many reversals. The layer-conservation sum caught one addition slip in the step-4 map, and checking each punch's traced cells forward to the punch position agreed every time."
+ }
+]

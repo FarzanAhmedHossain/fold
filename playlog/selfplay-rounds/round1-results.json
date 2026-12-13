@@ -1,0 +1,170 @@
+[
+ {
+  "level": 1,
+  "seed": 101,
+  "grid": "....\n..#.\n..#.\n....",
+  "confidence": 0.97,
+  "hardest_part": "Only one step needed care: the fold flips row y=1 onto y=2. So the punch at (2,2) goes through both (2,2) and (2,1)."
+ },
+ {
+  "level": 2,
+  "seed": 101,
+  "grid": ".#..\n.#..\n.#..\n.#..",
+  "confidence": 0.97,
+  "hardest_part": "Nothing was hard. The two horizontal folds stack all four rows onto row y=0, so the punch at x=1 goes through every row in column 1."
+ },
+ {
+  "level": 3,
+  "seed": 101,
+  "grid": ".#..#\n.#..#\n.#..#\n.#..#\n.....",
+  "confidence": 0.95,
+  "hardest_part": "The hardest part was tracing back through the step 3 fold. That fold lands row 2 on row 3, so the punch at (4,3) goes through layers that started in both row 2 and row 3. Each of those then doubles back through the earlier vertical and horizontal folds."
+ },
+ {
+  "level": 4,
+  "seed": 101,
+  "grid": "......\n......\n###..#\n###..#\n###..#\n###..#",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was getting the 90° counter-clockwise rotation in step 5 right when y points down, and then inverting it correctly after the slide back to the origin."
+ },
+ {
+  "level": 5,
+  "seed": 101,
+  "grid": "#.##.#.\n.#..#..\n##..#..\n..##.##\n..#.#..\n##.##..\n..#..##",
+  "confidence": 0.85,
+  "hardest_part": "The two diagonal folds were hardest: I had to check which side of each diagonal a cell is on and work out the occupied region after each fold. I also had to compute the bounding boxes to get the slide offsets after each rotation."
+ },
+ {
+  "level": 6,
+  "seed": 101,
+  "grid": ".##..##\n###..##\n##.##..\n#.###..\n.###...\n.##....\n.......",
+  "confidence": 0.82,
+  "hardest_part": "The hardest part was working out the occupied cell sets after steps 2, 4 and 5. Those sets set the bounding boxes for the flip and the rotations, and they decide which layers sit under each punched cell when I trace back through the diagonal folds."
+ },
+ {
+  "level": 7,
+  "seed": 101,
+  "grid": ".###..##\n.###..##\n.##.....\n.##.....\n.###..##\n.###..##\n.##.....\n.##.....",
+  "confidence": 0.85,
+  "hardest_part": "The diagonal fold in step 6 after the rotation was the hardest part. I had to map each cell's column group and original x through the reflection (x,y)->(y-4,x+4), then keep tracking those stacks through the later folds, the flip and the second rotation."
+ },
+ {
+  "level": 8,
+  "seed": 101,
+  "grid": "#.####...\n.#....#..\n.#....#..\n#.####...\n.#####...\n.##...#..\n.##...##.\n.##.....#\n#..##...#",
+  "confidence": 0.85,
+  "hardest_part": "Tracing the three punches backward through the rotation in step 10 and the two diagonal folds took the most care. For each fold I had to check whether a reflected source cell was actually occupied at that point."
+ },
+ {
+  "level": 9,
+  "seed": 101,
+  "grid": ".##......#\n.##......#\n###......#\n#########.\n..#..##.#.\n..#....##.\n..##...##.\n..##....#.\n..#.##..#.\n..########",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracing the three punches back through the two diagonal folds (steps 8 and 12) and the rotations with slides (steps 13 and 15). Each one needed a careful coordinate transform and a check on which cells lie on the fold line."
+ },
+ {
+  "level": 10,
+  "seed": 101,
+  "grid": "#..#...#.#\n.##...#.#.\n.##..#.#..\n#..##.#...\n..#..#...#\n..#..#..#.\n#..##.##..\n.#....##..\n..#..#..##\n..#..#..##",
+  "confidence": 0.8,
+  "hardest_part": "Keeping track of the stack's outline through steps 3 to 9. Step 3 pushes cells outside the original bounding box, to x=10 and y=-1, and several folds leave the paper at negative coordinates with no re-sliding. That outline then has to be carried correctly through the two 180-degree rotations and re-slides, so the later punches can be traced back."
+ },
+ {
+  "level": 11,
+  "seed": 101,
+  "grid": "...........\n...........\n...........\n...#..#..#.\n.##.##.##.#\n.###..####.\n#.##..####.\n.#....####.\n.#....####.\n#.########.\n.#########.",
+  "confidence": 0.75,
+  "hardest_part": "Tracking the occupied shape through the many folds to normalize the rotations (steps 10, 17, 19) and to decide which reflected preimages actually had paper, especially around the diagonal folds in steps 8 and 11."
+ },
+ {
+  "level": 12,
+  "seed": 101,
+  "grid": "##......##..\n##......####\n##......####\n..#....#....\n...####.....\n...####.....\n...####.....\n............\n##......####\n##......####\n#.##..##.###\n.###..###...",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was steps 3 to 7. Two diagonal folds and an anti-diagonal fold stacked many layers there, so I had to check carefully, for each cell, whether it stayed, moved or sat on the fold line. I tracked the paper's shape forward and each punch backward through those steps."
+ },
+ {
+  "level": 1,
+  "seed": 202,
+  "grid": "#..#\n....\n....\n....",
+  "confidence": 0.98,
+  "hardest_part": "There was only one fold, so it was simple. The only thing to get right was the mirror mapping: x=0 lands on x=3, so the punch at (3,0) goes through original cells (3,0) and (0,0)."
+ },
+ {
+  "level": 2,
+  "seed": 202,
+  "grid": "..#.\n..#.\n..#.\n..#.",
+  "confidence": 0.97,
+  "hardest_part": "Checking that every original row ends up stacked at y=0 after both folds. Rows 2 and 3 map to rows 1 and 0, and the second fold then moves row 1 onto row 0, so all four rows stack under the punch."
+ },
+ {
+  "level": 3,
+  "seed": 202,
+  "grid": ".....\n...##\n...##\n...##\n...##",
+  "confidence": 0.95,
+  "hardest_part": "Mapping the punch backwards through the two horizontal folds. Step 2 brings rows 1 and 2 onto row 2. Step 1 then adds rows 4 and 3, so the punched rows are 1 to 4."
+ },
+ {
+  "level": 4,
+  "seed": 202,
+  "grid": "###..#\n###..#\n###..#\n###..#\n......\n......",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was getting the direction of the 90° counter-clockwise rotation right when y points down. Step 1 was also tricky because x=0 and x=1 end up stacked in the same column."
+ },
+ {
+  "level": 5,
+  "seed": 202,
+  "grid": "......#\n..##..#\n##..##.\n##..##.\n..##..#\n..##..#\n##..##.",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was working out which layers were stacked under each punch after the two anti-diagonal folds. For each cell I had to check that its mirror cell was occupied at that moment, then undo the 180° and 90° rotations together with their slides."
+ },
+ {
+  "level": 6,
+  "seed": 202,
+  "grid": "#......\n.####..\n#.##.##\n##..###\n##.....\n#.#....\n.##....",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was steps 6 to 8: a horizontal fold, then a left-right flip, then a diagonal fold, which made it hard to tell which cells were stacked. I also had to work out the occupied bounding box before each re-normalization in steps 9 and 11."
+ },
+ {
+  "level": 7,
+  "seed": 202,
+  "grid": "...#####\n...#####\n...##...\n...##...\n...##...\n...##...\n...###..\n...#####",
+  "confidence": 0.85,
+  "hardest_part": "The hardest part was tracing cells back through the diagonal fold in step 8 together with the strip folds in steps 4 and 5. I also had to check which cells were actually occupied after the anti-diagonal fold in step 1."
+ },
+ {
+  "level": 8,
+  "seed": 202,
+  "grid": "...##.##.\n..#..#...\n..#..#...\n##.##....\n##.##....\n..#..#...\n..#..##..\n...##..##\n....#..##",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracking the paper's shape forward so I could find the bounding boxes for the two flips (steps 6 and 9) and check which cells actually held paper. Tracing back through the diagonal reflections and the mixed on-line and off-line cases also needed care."
+ },
+ {
+  "level": 9,
+  "seed": 202,
+  "grid": ".....##...\n....#..#..\n....#..#..\n.....##...\n.##..##...\n#..#####..\n.......###\n.......###\n.......#..\n.......#..",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracking the sheet's occupied shape through the rotation in step 7 and the diagonal folds in steps 8 and 11. Back-tracing each punch needed that shape to tell which mirrored layers were actually present."
+ },
+ {
+  "level": 10,
+  "seed": 202,
+  "grid": "..........\n..........\n..####..##\n..####..##\n..####..##\n..####....\n..........\n#......###\n#..##..###\n#..##..###",
+  "confidence": 0.8,
+  "hardest_part": "Tracing the last punch back through steps 10–13: on each diagonal fold I had to check which candidate cells were actually covered by paper, because several mirrored positions fell outside the folded shape. Getting the slide offsets right after each rotation also needed exact occupancy extents."
+ },
+ {
+  "level": 11,
+  "seed": 202,
+  "grid": ".....####..\n.....####..\n.....####..\n#########..\n..####..#..\n..####...#.\n#######..#.\n###....##..\n###........\n###........\n..#........",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracking the occupied shape column by column through the two diagonal folds and the double horizontal folds in steps 4–6. Back-propagating the punches needed exact occupancy checks at each fold."
+ },
+ {
+  "level": 12,
+  "seed": 202,
+  "grid": "#..##.......\n#..###......\n.##.##...##.\n.###..##...#\n..##..###..#\n....##.###..\n....#######.\n.....###.##.\n...#..###..#\n...#...##..#\n...###...##.\n.........###",
+  "confidence": 0.8,
+  "hardest_part": "The hardest part was tracking the shape after the diagonal folds (steps 5, 9, 10 and 12), because I had to check every reflected preimage against the exact shape before that fold. The final punch also needed care, since it had to be traced back through three rotate-and-slide steps."
+ }
+]
