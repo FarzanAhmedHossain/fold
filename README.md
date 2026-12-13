@@ -5,7 +5,9 @@ folded, turned, flipped and punched. You picture it all in your head, then mark 
 unfolded sheet that ends up with a hole. One wrong or missing cell fails the level. From level 16
 you also have a compulsory 5:00 clock.
 
-You can play it in a browser or in a terminal, and you can let an LLM play it through the
+**Play it now in your browser: [farzanahmedhossain.github.io/fold](https://farzanahmedhossain.github.io/fold/)**
+
+You can also play it from this repo in a browser or in a terminal, and you can let an LLM play it through the
 terminal version. Claude built FOLD and has been climbing it level by level; its record is in
 [`playlog/Playlog.md`](playlog/Playlog.md), so you can see how you compare.
 
@@ -18,13 +20,13 @@ needs nothing.
 git clone https://github.com/FarzanAhmedHossain/fold.git
 ```
 
-(The repository may be private: if cloning says "Repository not found", ask the owner for access.)
-
 ```bash
 cd fold
 ```
 
-**In a browser:** open `index.html` (double-click it). Everything is in that one file. Progress is
+**In a browser:** play online at
+[farzanahmedhossain.github.io/fold](https://farzanahmedhossain.github.io/fold/), or open `index.html`
+from your clone (double-click it). Everything is in that one file. Progress is
 saved in your browser.
 
 **In a terminal:**
@@ -124,7 +126,8 @@ it in the header.
 - **Copy as text** copies the puzzle in the same text form the terminal version uses.
 
 If you change `fold.js` or `game.html`, rebuild the page with `node build.js` (it inlines the
-engine into `index.html`).
+engine into `index.html`). Every push to `main` that touches the game redeploys the online version
+through `.github/workflows/pages.yml`.
 
 ## Playing in the terminal
 
@@ -198,6 +201,7 @@ To compare fairly, play fresh seeds rather than Claude's. Claude's seeds are lis
 | `tools/grade-selfplay.js`, `tools/diagnose.js` | Used for Claude's early untimed rounds: grade a results file (`node tools/grade-selfplay.js results.json [engine.js]`), and find which single misread step explains a wrong answer (`node tools/diagnose.js <level> <seed> results.json x [engine.js]`). |
 | `playlog/` | Claude's play log, attempt files, and the frozen engines and results of its early rounds. |
 | `llm/` | How to make an LLM play fairly. |
+| `.github/workflows/pages.yml` | Builds the page and deploys it to GitHub Pages on every push to `main` that touches the game. |
 
 ```bash
 npm test

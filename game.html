@@ -74,6 +74,7 @@ li.st b{font-weight:700}
 .rung b{display:block;color:var(--ink);font-size:15px}
 .rung.on{background:#ffd23f22;box-shadow:inset 0 0 0 1px var(--ruler)}
 .foot{margin-top:18px;font-size:14px;color:var(--mute);max-width:70ch}
+.foot a{color:inherit;text-underline-offset:2px}
 @media(max-width:600px){.stats{margin-left:0}.count{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:no-preference){.c.h::after{animation:pop .14s ease-out}@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}}
 </style>
@@ -122,6 +123,7 @@ li.st b{font-weight:700}
   </div>
   <div class="ladder" id="ladder"></div>
   <p class="foot">Do it in your head: follow the folds, punch, then mark every cell of the unfolded sheet that ends up with a hole. One wrong or missing cell fails the level. Each level adds folds and paper; diagonals, turning and flipping the stack, punches between folds, sliding after every fold and shallow punches that only go through the top few layers unlock as you climb, so the number of layers under a single punch grows roughly twofold per fold. From level 16 every level is also timed: a compulsory 5:00 clock starts on your first move, and an answer that isn't in when it reaches zero fails.</p>
+  <p class="foot">Source, a terminal version for you or your LLM, and Claude's own level-by-level play log: <a href="https://github.com/FarzanAhmedHossain/fold">github.com/FarzanAhmedHossain/fold</a>.</p>
 </div>
 <script>
 /*ENGINE*/

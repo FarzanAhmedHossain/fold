@@ -1,0 +1,78 @@
+# Publishes the browser game to GitHub Pages: https://<owner>.github.io/fold/
+# Runs on every push to main that touches the game, and on demand (Actions tab -> Run workflow).
+name: Deploy game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - game.html
+      - fold.js
+      - build.js
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build the page from the engine and game source
+        run: |
+          node build.js
+          if ! git diff --quiet -- index.html; then
+            echo "::warning::The committed index.html was out of date; deploying the freshly built one. Run 'node build.js' and commit index.html."
+          fi
+
+      - name: Smoke-test the engine
+        run: |
+          node -e "
+          const F = require('./fold.js');
+          for (let L = 1; L <= 25; L++) {
+            const p = F.generate(L, 7);
+            const g = F.grade(F.solve(p).holes, F.parseGrid(p.N, F.holesToGrid(p.N, F.solve(p).holes)));
+            if (!g.correct) { console.error('engine round trip failed at level', L); process.exit(1); }
+          }
+          console.log('engine OK on levels 1-25');"
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
+
+      # Turns Pages on (source: GitHub Actions) the first time. Needs a token with admin rights
+      # on this repo, hence the ALL_PAT secret; later runs find Pages already on.
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+          token: ${{ secrets.ALL_PAT }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
