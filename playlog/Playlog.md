@@ -7,10 +7,12 @@ Newest results are added after every level climbed.
 
 **Current: levels 1–23 passed. Level 24 is next.**
 
-How these were played: every attempt was a separate, blind player agent (Claude) that could
-only open its puzzle, check the clock and hand in one answer. It ran no code, opened no files
-and saw no answers. From level 16 the 5:00 clock was real wall-clock time, and every player's
-tool log was audited after the game. A level counts as passed only if every hole is exact (and,
+How these were played: every attempt was a separate, blind player agent (Claude) that ran no
+code, opened no files and saw no answers. In the untimed rounds (levels 1–15) a player read its
+puzzle and handed in one answer, graded afterwards from a results file. From level 16 the
+player could only open its puzzle, check the real 5:00 wall clock and submit once through the
+CLI, and every player's tool log was audited after the game. The in-order rule (only the lowest
+unpassed level can be started) has been enforced by the CLI since level 18. A level counts as passed only if every hole is exact (and,
 from level 16, handed in within 5:00). The rules got harder between rounds, so for the
 untimed levels the table below gives results under the redesigned rules used from round 2 on (levels 1–6 never changed).
 
@@ -48,7 +50,7 @@ them with `node fold-cli.js` or `tools/level-summary.js`.
 `node tools/level-summary.js` on your own sessions for the same table. A fair comparison
 uses fresh seeds that nobody has looked at yet.
 
-The rest of this file is the full round-by-round log, oldest first. Older rounds name files by their old places: `selfplay/engine-round*.js` and the round results are now in `selfplay-rounds/` next to this file, and `grade-selfplay.js` and `diagnose.js` are in `tools/`.
+The rest of this file is the full round-by-round log, oldest first. Round 1 used an engine version that wasn't kept, so its answers are checked against the answer keys stored with them (`selfplay-rounds/round1-s101.json`, `round1-s202.json`) rather than re-graded. Older rounds name files by their old places: `selfplay/engine-round*.js` and the round results are now in `selfplay-rounds/` next to this file, and `grade-selfplay.js` and `diagnose.js` are in `tools/`.
 
 ## Round 1: original rules (levels 1–12, seeds 101 and 202)
 
@@ -327,7 +329,7 @@ The players handed in later than before, but still with over a minute left, and 
 
 ## Round 11: levels 21–25 run, timed (5:00), in order
 
-The level-21 hold was lifted on the owner's word. Each level got up to 16 attempts, two players at a time, with a referee confirming every pass through the CLI. All 76 player logs were audited: each shows only start, clock checks and one submit. One player chained a clock check with its submit in a single call, which is harmless.
+The level-21 hold was lifted on the owner's word. Each level got up to 16 attempts, two players at a time, with a referee confirming every pass through the CLI. All 38 player logs were audited: each shows only start, clock checks and one submit. One player chained a clock check with its submit in a single call, which is harmless.
 
 | Level | Sheet | Attempts | Pass | Winning seed | Holes | Handed in |
 |---:|---|---:|---|---:|---|---|
@@ -373,4 +375,4 @@ On the owner's request, only level 23 was attempted. Level 24 was put on hold fi
 
 Level 23 was passed on the 20th attempt overall (16 in round 11, 4 here).
 
-The winning seed drew a kinder puzzle: 8 punches, of which only two were shallow, and those were only 9 and 10 layers deep. The failed seeds had shallow punches 66–127 layers deep. Because a fast pass on a level that had beaten 16 players is worth a second look, its log was audited closely: the player made only Bash calls (start, 3 clock checks, one submit) and read no files. Progress: levels 1–23 passed, level 24 open but on hold.
+The winning seed drew a kinder puzzle than most: only two shallow punches, just 9 and 10 layers deep, and 5 diagonal folds (tied for the fewest). Most of the 19 failed puzzles had more and deeper shallow punches (2 to 8 each), and 11 of them had one more than 60 layers deep (up to 130). It wasn't luck alone: failed seed 24452 also had only two shallow ones (7 and 9 layers), and its player still handed in early with 71/147. (This paragraph was corrected after a review: an earlier version said every failed seed had a 66–127-layer shallow punch, which was wrong.) Because a fast pass on a level that had beaten 16 players is worth a second look, its log was audited closely: the player made only Bash calls (start, 3 clock checks, one submit) and read no files. Progress: levels 1–23 passed, level 24 open but on hold.

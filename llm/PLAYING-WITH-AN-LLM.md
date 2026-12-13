@@ -1,7 +1,8 @@
 # Making an LLM play FOLD
 
 FOLD's text version (`fold-cli.js`) was built so that an AI agent can play it fairly. These are
-the rules Claude played under for `playlog/Playlog.md`. Follow them if you want results you can
+the rules Claude played under for the timed levels (16+) in `playlog/Playlog.md`; the in-order
+rule has been enforced by the CLI since level 18. Follow them if you want results you can
 compare.
 
 ## The fair-play setup
@@ -50,7 +51,7 @@ The clock runs from your first 'start' until your 'submit'. A perfect answer tha
 5:00 fails. Only a complete, exact answer passes: there is no partial credit.
 
 Answer format: <N> lines of exactly <N> characters, '#' for a hole and '.' for intact paper,
-row y=0 first.
+row y=0 first. A grid of the wrong shape is refused and does not use up your one submission.
 
 Pacing:
 - You can't feel time passing, so measure it: re-run the start command after every few steps.

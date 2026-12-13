@@ -1,4 +1,5 @@
 // For a failed answer, find single-step misreadings that reproduce it exactly.
+if (process.argv.length < 6) { console.log('Usage: node tools/diagnose.js <level> <seed> results.json <index|x> [engine.js]'); process.exit(2); }
 const F = require(process.argv[6] ? require('path').resolve(process.argv[6]) : '../fold.js');
 const [level, seed, file, idx] = process.argv.slice(2);
 const res = JSON.parse(require('fs').readFileSync(file, 'utf8')).find((r) => r.level == level && r.seed == seed);

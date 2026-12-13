@@ -84,6 +84,12 @@ fs.writeFileSync(path.join(DIR, 'progress.json'), JSON.stringify({ baseline: 16,
 ok(cli(['start', '18', '95']).code === 3 && !fs.existsSync(path.join(DIR, 'L18-s95.json')), 'a hold stops the open level from starting');
 progress(16); // restore
 
+// a wrongly shaped grid is refused and does not use up the attempt (level 18 is open here)
+cli(['start', '18', '21']);
+ok(/Not accepted: the grid has 1 rows; it needs 16/.test(cli(['submit', '18', '21', '-'], '##').out), 'too few rows refused');
+ok(/row y=2 has 15 cells/.test(cli(['submit', '18', '21', '-'], key(18, 21).split('\n').map((l, i) => (i === 2 ? l.slice(1) : l)).join('\n')).out), 'short row refused');
+ok(/Answer received/.test(cli(['submit', '18', '21', '-'], key(18, 21)).out) && result(18, 21).pass, 'a refused grid leaves the attempt open');
+
 // untimed levels behave as before
 progress(14); // reopen level 15 for these
 

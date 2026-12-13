@@ -429,7 +429,7 @@
     lines.push('Steps:');
     puzzle.steps.forEach((s, i) => lines.push(`  ${i + 1}. ${describe(s)}`));
     lines.push('');
-    lines.push(`Answer: an ${puzzle.N}-line grid of the unfolded sheet, row y=0 first, '#' for a hole and '.' for intact paper.`);
+    lines.push(`Answer: ${[8, 11, 18].includes(puzzle.N) ? 'an' : 'a'} ${puzzle.N}-line grid of the unfolded sheet, row y=0 first, '#' for a hole and '.' for intact paper.`);
     return lines.join('\n');
   }
 
@@ -441,6 +441,15 @@
       rows.push(row);
     }
     return rows.join('\n');
+  }
+
+  // Is an answer exactly N rows of N cells (after the same clean-up parseGrid does)? Returns null if fine, else why not.
+  function gridShapeError(N, text) {
+    const rows = String(text).split(/\r?\n/).map((l) => l.replace(/[^#.xXoO1-9]/g, '')).filter((l) => l.length > 0);
+    if (rows.length !== N) return `the grid has ${rows.length} rows; it needs ${N}`;
+    const bad = rows.findIndex((r) => r.length !== N);
+    if (bad >= 0) return `row y=${bad} has ${rows[bad].length} cells; every row needs ${N}`;
+    return null;
   }
 
   function parseGrid(N, text) {
@@ -459,7 +468,7 @@
     return { correct: fp === 0 && fn === 0, truePositive: tp, falsePositive: fp, missed: fn, total: truth.size };
   }
 
-  const FOLD = { timeLimit, fmtTime, fmtLeft, fmtUsed, TIME_FROM_LEVEL, countTraps, isSymmetric, scoreCandidate, rng, config, initState, bounds, apply, solve, generate, metrics, describe, toText, holesToGrid, parseGrid, grade, layerMap, RULES };
+  const FOLD = { timeLimit, fmtTime, fmtLeft, fmtUsed, TIME_FROM_LEVEL, countTraps, isSymmetric, scoreCandidate, rng, config, initState, bounds, apply, solve, generate, metrics, describe, toText, holesToGrid, parseGrid, gridShapeError, grade, layerMap, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = FOLD;
   else root.FOLD = FOLD;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -266,8 +266,8 @@ function renderLadder() {
   for (let L = from; L < from + 8; L++) {
     const c = F.config(L);
     const extra = [c.offCentre && 'off-centre', c.rotations && 'turns', c.types.length > 2 && 'diagonals', c.flips && 'flips', c.interleave && 'mid-punches'].filter(Boolean);
-    const unlock = L === 3 ? 'off-centre folds' : L === 4 ? 'turning the stack' : L === 5 ? 'diagonal folds' : L === 6 ? 'flipping over' : L === 7 ? 'punches between folds' : L === 8 ? 'slide after every fold' : L === 9 ? 'shallow punches' : L === F.TIME_FROM_LEVEL ? `a ${F.fmtTime(c.timeLimit)} time limit` : `${c.folds} folds`;
-    rows.push(`<div class="rung${L === S.level ? ' on' : ''}"><b>Level ${L}</b>${c.N}×${c.N}, ${c.folds} folds<br>${L <= 9 || L === F.TIME_FROM_LEVEL ? 'new: ' + unlock : c.timeLimit ? F.fmtTime(c.timeLimit) + ' clock, up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers' : 'up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers'}</div>`);
+    const unlock = L === 3 ? 'off-centre folds' : L === 4 ? 'turning the stack' : L === 5 ? 'diagonal folds' : L === 6 ? 'flipping over' : L === 7 ? 'punches between folds' : L === 8 ? 'slide after every fold' : L === 9 ? 'shallow punches' : L === F.TIME_FROM_LEVEL ? `a ${F.fmtTime(c.timeLimit)} time limit` : `${c.folds} fold${c.folds === 1 ? '' : 's'}`;
+    rows.push(`<div class="rung${L === S.level ? ' on' : ''}"><b>Level ${L}</b>${c.N}×${c.N}, ${c.folds} fold${c.folds === 1 ? '' : 's'}<br>${L <= 9 || L === F.TIME_FROM_LEVEL ? 'new: ' + unlock : c.timeLimit ? F.fmtTime(c.timeLimit) + ' clock, up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers' : 'up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers'}</div>`);
   }
   $('ladder').innerHTML = rows.join('');
 }

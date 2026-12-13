@@ -555,7 +555,7 @@ li.st b{font-weight:700}
     lines.push('Steps:');
     puzzle.steps.forEach((s, i) => lines.push(`  ${i + 1}. ${describe(s)}`));
     lines.push('');
-    lines.push(`Answer: an ${puzzle.N}-line grid of the unfolded sheet, row y=0 first, '#' for a hole and '.' for intact paper.`);
+    lines.push(`Answer: ${[8, 11, 18].includes(puzzle.N) ? 'an' : 'a'} ${puzzle.N}-line grid of the unfolded sheet, row y=0 first, '#' for a hole and '.' for intact paper.`);
     return lines.join('\n');
   }
 
@@ -567,6 +567,15 @@ li.st b{font-weight:700}
       rows.push(row);
     }
     return rows.join('\n');
+  }
+
+  // Is an answer exactly N rows of N cells (after the same clean-up parseGrid does)? Returns null if fine, else why not.
+  function gridShapeError(N, text) {
+    const rows = String(text).split(/\r?\n/).map((l) => l.replace(/[^#.xXoO1-9]/g, '')).filter((l) => l.length > 0);
+    if (rows.length !== N) return `the grid has ${rows.length} rows; it needs ${N}`;
+    const bad = rows.findIndex((r) => r.length !== N);
+    if (bad >= 0) return `row y=${bad} has ${rows[bad].length} cells; every row needs ${N}`;
+    return null;
   }
 
   function parseGrid(N, text) {
@@ -585,7 +594,7 @@ li.st b{font-weight:700}
     return { correct: fp === 0 && fn === 0, truePositive: tp, falsePositive: fp, missed: fn, total: truth.size };
   }
 
-  const FOLD = { timeLimit, fmtTime, fmtLeft, fmtUsed, TIME_FROM_LEVEL, countTraps, isSymmetric, scoreCandidate, rng, config, initState, bounds, apply, solve, generate, metrics, describe, toText, holesToGrid, parseGrid, grade, layerMap, RULES };
+  const FOLD = { timeLimit, fmtTime, fmtLeft, fmtUsed, TIME_FROM_LEVEL, countTraps, isSymmetric, scoreCandidate, rng, config, initState, bounds, apply, solve, generate, metrics, describe, toText, holesToGrid, parseGrid, gridShapeError, grade, layerMap, RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = FOLD;
   else root.FOLD = FOLD;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -731,8 +740,8 @@ function renderLadder() {
   for (let L = from; L < from + 8; L++) {
     const c = F.config(L);
     const extra = [c.offCentre && 'off-centre', c.rotations && 'turns', c.types.length > 2 && 'diagonals', c.flips && 'flips', c.interleave && 'mid-punches'].filter(Boolean);
-    const unlock = L === 3 ? 'off-centre folds' : L === 4 ? 'turning the stack' : L === 5 ? 'diagonal folds' : L === 6 ? 'flipping over' : L === 7 ? 'punches between folds' : L === 8 ? 'slide after every fold' : L === 9 ? 'shallow punches' : L === F.TIME_FROM_LEVEL ? `a ${F.fmtTime(c.timeLimit)} time limit` : `${c.folds} folds`;
-    rows.push(`<div class="rung${L === S.level ? ' on' : ''}"><b>Level ${L}</b>${c.N}×${c.N}, ${c.folds} folds<br>${L <= 9 || L === F.TIME_FROM_LEVEL ? 'new: ' + unlock : c.timeLimit ? F.fmtTime(c.timeLimit) + ' clock, up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers' : 'up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers'}</div>`);
+    const unlock = L === 3 ? 'off-centre folds' : L === 4 ? 'turning the stack' : L === 5 ? 'diagonal folds' : L === 6 ? 'flipping over' : L === 7 ? 'punches between folds' : L === 8 ? 'slide after every fold' : L === 9 ? 'shallow punches' : L === F.TIME_FROM_LEVEL ? `a ${F.fmtTime(c.timeLimit)} time limit` : `${c.folds} fold${c.folds === 1 ? '' : 's'}`;
+    rows.push(`<div class="rung${L === S.level ? ' on' : ''}"><b>Level ${L}</b>${c.N}×${c.N}, ${c.folds} fold${c.folds === 1 ? '' : 's'}<br>${L <= 9 || L === F.TIME_FROM_LEVEL ? 'new: ' + unlock : c.timeLimit ? F.fmtTime(c.timeLimit) + ' clock, up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers' : 'up to ' + Math.pow(2, c.folds).toLocaleString() + ' layers'}</div>`);
   }
   $('ladder').innerHTML = rows.join('');
 }

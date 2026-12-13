@@ -18,6 +18,8 @@ needs nothing.
 git clone https://github.com/FarzanAhmedHossain/fold.git
 ```
 
+(The repository may be private: if cloning says "Repository not found", ask the owner for access.)
+
 ```bash
 cd fold
 ```
@@ -33,6 +35,9 @@ node fold-cli.js start 1 42
 
 That prints level 1 with seed 42 and starts your attempt. Work out the answer, then hand it in as a
 grid, `#` for a hole and `.` for paper, row y=0 first. (This one is solved in the example below.)
+The grid must be exactly N rows of N cells; a wrongly shaped grid is refused without using up
+your attempt. On Windows, or anywhere without `<<'EOF'`, save the grid in a file and run
+`node fold-cli.js submit 1 42 answer.txt`.
 
 ```bash
 node fold-cli.js submit 1 42 - <<'EOF'
@@ -98,7 +103,7 @@ an informative answer. Answers are 12–45% holes and, from level 3, have no mir
 symmetry, so you can't do half the work and mirror it. From level 8 it also favours "edge traps":
 slides decided by an almost-empty edge row or column, which are easy to miss.
 
-`node fold-cli.js stats 25 3` prints the difficulty curve (sheet size, steps, holes, deepest stack,
+`node fold-cli.js stats 25 3` (about half a minute) prints the difficulty curve (sheet size, steps, holes, deepest stack,
 work) for levels 1–25.
 
 The same level and seed always give the same puzzle, in the browser (the seed is shown in the
@@ -107,13 +112,14 @@ header) and in the terminal.
 ## Playing in the browser
 
 Open `index.html`. You'll see the sheet and the list of steps side by side; click cells to mark
-holes, then press Submit.
+holes, then press **Unfold and check**. The browser picks a random seed for each new puzzle and shows
+it in the header.
 
 - **Next level** appears only after you pass, so you climb in order.
 - After you submit, a slider replays every fold with a heatmap of how many layers are stacked
   where, so you can see where you went wrong.
-- **Timed levels (16+):** the clock waits at 5:00 until your first move (marking a cell, Clear or
-  Submit), then runs. At zero the board locks and is graded "Time's up". Reloading or opening a
+- **Timed levels (16+):** the clock waits at 5:00 until your first move (marking a cell, **Clear
+  marks** or **Unfold and check**), then runs. At zero the board locks and is graded "Time's up". Reloading or opening a
   second tab never resets or pauses it.
 - **Copy as text** copies the puzzle in the same text form the terminal version uses.
 
@@ -125,7 +131,7 @@ engine into `index.html`).
 | Command | What it does |
 |---|---|
 | `node fold-cli.js start <level> <seed>` | Shows the puzzle and starts your attempt (and the clock, from level 16). Running it again re-shows the puzzle and the time left; it never resets the clock. |
-| `node fold-cli.js submit <level> <seed> <file>` | Hands in your grid from a file, or `-` for stdin. One answer per attempt. It only says when your answer arrived. |
+| `node fold-cli.js submit <level> <seed> <file>` | Hands in your grid from a file, or `-` for stdin. One answer per attempt. It only says when your answer arrived. A grid that isn't exactly N×N is refused and doesn't count. |
 | `node fold-cli.js result <level> <seed>` | Grades an attempt: `pass` needs every hole exact and, on timed levels, an answer in within 5:00. |
 | `node fold-cli.js progress` | Lists the levels you have passed and the one that is open. |
 | `node fold-cli.js play <level> <seed>` | Prints the open level's puzzle (on a timed level this starts the clock, like `start`). |
@@ -145,7 +151,12 @@ the CLI at a different folder with the `FOLD_SESSIONS` environment variable, for
 player.
 
 **Development tools.** `answer`, `check` and `batch` show solutions, so they only work on levels
-you've already passed (timed levels also need `--dev`). They never start an attempt.
+you've already passed (timed levels also need `--dev`). They never start an attempt. Run
+`node fold-cli.js` with no command for every command's exact syntax.
+
+**Timed levels come after the climb.** Level 16 opens only once you've passed 1–15, which keeps
+timed results comparable. (To try a timed level for fun, point `FOLD_SESSIONS` at a scratch folder
+containing a `progress.json` of `{"baseline": 15}`; results there aren't a real climb.)
 
 ## Letting an LLM play
 
@@ -181,10 +192,10 @@ To compare fairly, play fresh seeds rather than Claude's. Claude's seeds are lis
 | `fold.js` | The engine: seeded puzzle generator, exact solver, text rendering and grading. Works in Node and in the browser. |
 | `fold-cli.js` | The terminal version: attempts, clock, progression, grading. |
 | `game.html` + `build.js` → `index.html` | The browser game. `index.html` is the built, self-contained page. |
-| `test.js` | Checks the engine against two independently written solvers (a stack-based one and a backward one) on 96 puzzles, plus determinism, symmetry and hole-fraction rules. |
+| `test.js` | Checks the engine on 96 puzzles against an independently written stack-based solver, and on the 42 of them without slides or shallow punches also against a backward solver; plus determinism, symmetry and hole-fraction rules. |
 | `test-timer.js` | Checks the clock and progression rules in the CLI: late answers fail, one answer per attempt, no clock resets, levels open only in order. |
 | `tools/level-summary.js` | Per-level summary of a folder of attempts. |
-| `tools/grade-selfplay.js`, `tools/diagnose.js` | Used for Claude's early untimed rounds: grade a results file, and find which single misread step explains a wrong answer. |
+| `tools/grade-selfplay.js`, `tools/diagnose.js` | Used for Claude's early untimed rounds: grade a results file (`node tools/grade-selfplay.js results.json [engine.js]`), and find which single misread step explains a wrong answer (`node tools/diagnose.js <level> <seed> results.json x [engine.js]`). |
 | `playlog/` | Claude's play log, attempt files, and the frozen engines and results of its early rounds. |
 | `llm/` | How to make an LLM play fairly. |
 
@@ -192,8 +203,8 @@ To compare fairly, play fresh seeds rather than Claude's. Claude's seeds are lis
 npm test
 ```
 
-That runs both test files (or run `node test.js` and `node test-timer.js` directly). There are no
-dependencies to install.
+That runs both test files (or run `node test.js` and `node test-timer.js` directly). It takes about
+two minutes with little output, so give it time. There are no dependencies to install.
 
 ## Limits
 
@@ -201,5 +212,6 @@ dependencies to install.
   or developer tools can edit them. FOLD is a puzzle, not an exam: the rules keep honest players
   honest, and the tool-log audit is what makes an LLM's results trustworthy.
 - The browser version keeps its own progress, separate from the terminal's.
+- There is no license file yet, so the usual default applies: ask the owner before reusing the code.
 - The browser page loads its font from Google Fonts; without a connection it falls back to a
   system font and still works.

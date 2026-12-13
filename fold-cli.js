@@ -8,7 +8,7 @@
 //   node fold-cli.js batch <from> <to> <seed>      JSON puzzles + answers (harness use)
 // Timed sessions. The clock is the real wall clock; one start, one submission:
 //   node fold-cli.js start <level> <seed>          show the puzzle and start its clock; showing it again never resets it
-//   node fold-cli.js submit <level> <seed> <file>  hand in an answer grid ('-' = stdin); says only when it arrived
+//   node fold-cli.js submit <level> <seed> <file>  hand in an answer grid ('-' = stdin); says only when it arrived (a wrongly shaped grid is refused and doesn't count)
 //   node fold-cli.js result <level> <seed>         grade a session: pass = every hole exact AND inside the time limit
 //   node fold-cli.js progress                      which level is open: you may only play the lowest level not yet passed
 // Progression: a level opens only once the one before it is passed. 'start' and 'play' work only on that level;
@@ -132,6 +132,8 @@ if (cmd === 'play') {
   if (!ses) { console.log('No clock running for this level: run start first.'); process.exit(2); }
   if (ses.submittedAt) { console.log(`Already submitted ${F.fmtUsed((ses.submittedAt - ses.startedAt) / 1000)} after the start; one submission only.`); process.exit(2); }
   const txt = readText(a[2]);
+  const shape = F.gridShapeError(F.generate(L, seed).N, txt);
+  if (shape) { console.log(`Not accepted: ${shape}. Your attempt is not used up; fix the grid and submit again (the clock keeps running).`); process.exit(2); }
   ses.submittedAt = now(); ses.grid = txt; writeSess(ses);
   const el = (ses.submittedAt - ses.startedAt) / 1000;
   console.log(`Answer received ${F.fmtUsed(el)} after the clock started` + (ses.timeLimit ? ` (limit ${F.fmtLeft(ses.timeLimit)}${el > ses.timeLimit ? ': TOO LATE' : ''}).` : '.'));

@@ -1,4 +1,5 @@
 // Grade a self-play results file: node tools/grade-selfplay.js results.json [engine.js]
+if (!process.argv[2]) { console.log('Usage: node tools/grade-selfplay.js results.json [engine.js]'); process.exit(2); }
 // results.json: [{level, seed, grid, confidence, hardest_part}]
 const F = require(process.argv[3] ? require('path').resolve(process.argv[3]) : '../fold.js');
 const res = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
